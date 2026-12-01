@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ANSH AHUJA — A Film in 6 Frames</title>
+
+  <!-- Expressive Cinema + Editorial + Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QRCode.js for instant scannable QR Pass -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       ZERO-SCROLL FULL-VIEWPORT LOCK
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #070708;
+      color: #F6F4EE;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Typography helpers */
+    .font-cinema { font-family: 'Anton', sans-serif; letter-spacing: 0.03em; }
+    .font-syne { font-family: 'Syne', sans-serif; }
+    .font-serif-ed { font-family: 'Instrument Serif', Georgia, serif; }
+    .font-mono-hud { font-family: 'JetBrains Mono', monospace; }
+
+    /* ==========================================================================
+       35MM FILM GRAIN & LETTERBOX BARS
+       ========================================================================== */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .letterbox-top, .letterbox-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: #000;
+      z-index: 45;
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letterbox-top { top: 0; }
+    .letterbox-bottom { bottom: 0; }
+
+    /* ==========================================================================
+       SCENE ENGINE & SHUTTER CURTAIN
+       ========================================================================== */
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      z-index: 20;
+    }
+
+    /* Dramatic Color-Flood / Shutter Wipe Curtain */
+    #shutterCurtain {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      pointer-events: none;
+      transform: translateY(100%);
+      background-color: #FFD600;
+    }
+
+    @keyframes shutterWipe {
+      0%   { transform: translateY(100%); }
+      45%  { transform: translateY(0%); }
+      55%  { transform: translateY(0%); }
+      100% { transform: translateY(-100%); }
+    }
+
+    #shutterCurtain.wipe {
+      animation: shutterWipe 0.62s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+
+    /* ==========================================================================
+       SCENE 1: TYPEWRITER & KINETIC CURSOR
+       ========================================================================== */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-block {
+      display: inline-block;
+      width: 0.12em;
+      height: 0.85em;
+      background-color: #FFD600;
+      margin-left: 4px;
+      vertical-align: -0.06em;
+      animation: blink 0.78s infinite;
+    }
+
+    .stack-line {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stack-line.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       SCENE 2: HOLI FLOATING MICRO-TRUTHS
+       ========================================================================== */
+    .holi-chip {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.6) rotate(var(--rot));
+      opacity: 0;
+      pointer-events: none;
+      animation: holiPop 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    @keyframes holiPop {
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(var(--rot));
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 3: PARADOX VIOLENT PALETTE SHIFTS
+       ========================================================================== */
+    #scene-3 {
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease, opacity 0.45s ease, transform 0.55s ease;
+    }
+
+    .paradox-card-flip {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .paradox-card-flip.flipping {
+      transform: scale(0.94) rotate(-1.5deg);
+      opacity: 0;
+    }
+
+    /* ==========================================================================
+       SCENE 4: BREATHING GOLDEN SUN & MANDALA
+       ========================================================================== */
+    @keyframes sunBreathe {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(255, 122, 0, 0.45), 0 0 120px rgba(244, 196, 48, 0.25); }
+      50%      { transform: scale(1.07); box-shadow: 0 0 90px rgba(255, 122, 0, 0.65), 0 0 160px rgba(244, 196, 48, 0.4); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .sun-orb {
+      animation: sunBreathe 4.2s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .sun-orb.charged {
+      transform: scale(1.24) !important;
+      box-shadow: 0 0 130px rgba(255, 140, 0, 0.9), 0 0 240px rgba(244, 196, 48, 0.65) !important;
+    }
+
+    .mandala-ring {
+      animation: spinSlow 28s linear infinite;
+    }
+
+    /* ==========================================================================
+       SCENE 5: 3D EVIDENCE DECK
+       ========================================================================== */
+    .deck-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, box-shadow 0.4s ease;
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+
+    .deck-card.flick-out {
+      transform: translateX(130%) rotate(16deg) scale(0.9) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       QR MODAL & TOAST
+       ========================================================================== */
+    #qrContainer img, #qrContainer canvas {
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+
+    /* Allow text selection inside inputs */
+    input { user-select: text; }
+  </style>
+</head>
+<body>
+
+  <!-- Subtle 35mm Film Grain -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Letterbox Cinema Bars -->
+  <div class="letterbox-top" aria-hidden="true"></div>
+  <div class="letterbox-bottom" aria-hidden="true"></div>
+
+  <!-- Dramatic Shutter Transition Curtain -->
+  <div id="shutterCurtain" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       MINIMAL TOP FILM HUD
+       ======================================================================== -->
+  <header class="fixed top-5 left-0 right-0 z-50 px-4 sm:px-7 pointer-events-none">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <!-- Frame Counter + Progress Segments -->
+      <div class="pointer-events-auto flex items-center gap-3 bg-black/55 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-full">
+        <span id="frameCounter" class="font-mono-hud text-[11px] font-bold tracking-widest text-[#FFD600]">01 / 06</span>
+        <div id="progressBars" class="hidden sm:flex items-center gap-1.5">
+          <!-- 6 clickable segments injected by JS -->
+        </div>
+      </div>
+
+      <!-- Sound FX Toggle + QR Pass -->
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="soundToggle" onclick="toggleSound()" class="bg-black/55 backdrop-blur-md border border-white/15 px-3 py-2 rounded-full font-mono-hud text-[11px] tracking-wider text-white/85 hover:border-[#FFD600] transition-colors cursor-pointer flex items-center gap-1.5" title="Toggle Sound FX">
+          <span id="soundDot" class="w-2 h-2 rounded-full bg-white/40"></span>
+          <span id="soundLabel">SFX: OFF</span>
+        </button>
+
+        <button onclick="openQrModal()" class="bg-[#FFD600] text-black px-3.5 py-2 rounded-full font-mono-hud text-[11px] font-bold tracking-wider hover:scale-105 active:scale-95 transition-transform cursor-pointer flex items-center gap-1.5 shadow-lg">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2-2h2v2h-2v-2z"/>
+          </svg>
+          <span>QR</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SCENE 1 — THE COLD OPEN (Tarantino Title Card)
+       ======================================================================== -->
+  <section id="scene-1" data-scene="1" class="scene active bg-[#070708] flex flex-col justify-center px-6 sm:px-12">
+    <div class="max-w-4xl mx-auto w-full relative">
+      <!-- Director's Slate Tag -->
+      <div class="font-mono-hud text-[11px] uppercase tracking-[0.28em] text-[#FF1E42] mb-5 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#FF1E42] animate-pulse"></span>
+        <span>REEL 01 · COLD OPEN</span>
+      </div>
+
+      <!-- Kinetic Typewriter Headline -->
+      <h1 class="font-cinema text-5xl sm:text-7xl md:text-8xl uppercase leading-[0.98] text-[#FFD600] min-h-[1.08em]">
+        <span id="coldOpenType"></span><span class="cursor-block"></span>
+      </h1>
+
+      <!-- Tiny Flashing Subtitle -->
+      <p id="detailsFlash" class="mt-3 font-mono-hud text-xs sm:text-sm text-[#FF1E42] tracking-wider opacity-0 transition-opacity duration-500">
+        // details matter.
+      </p>
+
+      <!-- Dramatic Stacked Sub-lines -->
+      <div class="mt-8 sm:mt-10 space-y-2 sm:space-y-2.5 max-w-xl">
+        <p id="s1-l1" class="stack-line font-syne text-xl sm:text-3xl font-extrabold text-white">You don't know me.</p>
+        <p id="s1-l2" class="stack-line font-mono-hud text-xs sm:text-sm text-white/60">Not like a résumé.</p>
+        <p id="s1-l3" class="stack-line font-mono-hud text-xs sm:text-sm text-white/60">Not like a LinkedIn bio.</p>
+        <p id="s1-l4" class="stack-line font-mono-hud text-xs sm:text-sm text-white/60">Not like some pitch deck.</p>
+      </div>
+
+      <!-- Kinetic Enter Button -->
+      <div id="enterBtnWrap" class="mt-10 sm:mt-12 opacity-0 translate-y-4 transition-all duration-500">
+        <button onclick="goToScene(2, '#FF007F')" class="group inline-flex items-center gap-3 bg-[#FFD600] text-black font-cinema text-xl sm:text-2xl uppercase tracking-wider px-7 py-3.5 rounded-full hover:bg-[#FF1E42] hover:text-white transition-all duration-200 cursor-pointer active:scale-95 shadow-[0_0_40px_rgba(255,214,0,0.35)]">
+          <span>ENTER THE FRAME</span>
+          <span class="group-hover:translate-x-1.5 transition-transform">→</span>
+        </button>
+        <p class="mt-3 font-mono-hud text-[10px] uppercase tracking-[0.2em] text-white/35">
+          Tap · Spacebar · Swipe
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 2 — THE HOLI CANVAS (Explosive Color & Chaos)
+       ======================================================================== -->
+  <section id="scene-2" data-scene="2" class="scene bg-[#111114] relative">
+    <!-- Full-Screen Interactive Holi Powder Canvas -->
+    <canvas id="holiCanvas" class="absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
+
+    <!-- Floating Revealed Micro-Truths Layer -->
+    <div id="holiTruthLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+    <!-- Top Prompt -->
+    <div class="absolute top-20 left-0 right-0 z-20 text-center px-5 pointer-events-none">
+      <p class="font-mono-hud text-[10px] sm:text-xs uppercase tracking-[0.25em] text-white/75 bg-black/55 inline-block px-4 py-1.5 rounded-full border border-white/15 backdrop-blur-sm">
+        TAP OR DRAG TO THROW COLOR · UNCOVER THE CHAOS
+      </p>
+      <div class="mt-2 font-mono-hud text-[11px] text-[#CCFF00]" id="holiCounter">0 / 7 TRUTHS UNCOVERED</div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="absolute bottom-9 left-0 right-0 z-20 px-6 flex items-center justify-between max-w-4xl mx-auto pointer-events-none">
+      <button onclick="goToScene(1, '#FFD600')" class="pointer-events-auto font-mono-hud text-xs uppercase tracking-widest text-white/65 hover:text-white bg-black/50 px-4 py-2.5 rounded-full border border-white/15 cursor-pointer">
+        ← Back
+      </button>
+
+      <button id="holiNextBtn" onclick="goToScene(3, '#FF3B00')" class="pointer-events-auto font-cinema text-lg sm:text-xl uppercase tracking-wider px-6 py-2.5 rounded-full bg-white/15 text-white border border-white/30 backdrop-blur-md hover:bg-[#00F0FF] hover:text-black hover:border-[#00F0FF] transition-all cursor-pointer active:scale-95">
+        GO DEEPER →
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 3 — THE PARADOX (Tarantino Chapter Card + Philosophy)
+       ======================================================================== -->
+  <section id="scene-3" data-scene="3" class="scene bg-[#FF3B00] text-[#0A0A0A] flex flex-col justify-between px-5 sm:px-12 pt-20 pb-9">
+    <!-- Chapter Header -->
+    <div class="max-w-4xl mx-auto w-full flex items-center justify-between">
+      <span class="font-mono-hud text-[11px] font-bold uppercase tracking-[0.22em] opacity-80">
+        CHAPTER III — THE PARADOX
+      </span>
+      <span id="paradoxCount" class="font-mono-hud text-xs font-bold px-3 py-1 rounded-full border border-current">
+        01 / 04
+      </span>
+    </div>
+
+    <!-- Giant Central Interactive Paradox Stage -->
+    <div class="max-w-4xl mx-auto w-full my-auto">
+      <div id="paradoxCard" onclick="flipParadox()" class="paradox-card-flip cursor-pointer rounded-3xl p-6 sm:p-10 border-2 border-current/25 bg-black/10 backdrop-blur-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+          <h2 id="pLeft" class="font-cinema text-5xl sm:text-7xl md:text-8xl uppercase leading-none">
+            TARANTINO
+          </h2>
+          <span class="font-serif-ed italic text-3xl sm:text-5xl opacity-75">vs</span>
+          <h2 id="pRight" class="font-cinema text-5xl sm:text-7xl md:text-8xl uppercase leading-none sm:text-right">
+            HOLI
+          </h2>
+        </div>
+
+        <div class="mt-6 sm:mt-8 pt-5 border-t border-current/20">
+          <p id="pLine" class="font-serif-ed italic text-2xl sm:text-4xl leading-snug">
+            "Blood-orange framing, festival-level color. Loud vision, zero boring frames."
+          </p>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between">
+          <span class="font-mono-hud text-[10px] uppercase tracking-[0.2em] opacity-70">
+            TAP CARD TO FLIP DUALITY
+          </span>
+          <span class="font-mono-hud text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full bg-current/15">
+            FLIP THE PARADOX ↻
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="max-w-4xl mx-auto w-full flex items-center justify-between">
+      <button onclick="goToScene(2, '#111114')" class="font-mono-hud text-xs font-bold uppercase tracking-widest opacity-75 hover:opacity-100 cursor-pointer">
+        ← Back
+      </button>
+      <button onclick="goToScene(4, '#120C06')" class="font-cinema text-lg sm:text-xl uppercase tracking-wider px-6 py-2.5 rounded-full bg-black text-white hover:scale-105 active:scale-95 transition-transform cursor-pointer">
+        FIND STILLNESS →
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 4 — THE STILLNESS (Spiritual Contrast)
+       ======================================================================== -->
+  <section id="scene-4" data-scene="4" class="scene bg-[#0E0905] text-[#F8EFE2] flex flex-col justify-between px-6 pt-20 pb-9 relative">
+    <!-- Bajra Seeds & Gliding Birds Canvas -->
+    <canvas id="stillnessCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+    <!-- Top Whisper -->
+    <div class="relative z-20 text-center">
+      <span class="font-mono-hud text-[10px] uppercase tracking-[0.28em] text-[#F4C430]/75">
+        CHAPTER IV — THE STILLNESS
+      </span>
+    </div>
+
+    <!-- Center Breathing Sun + Interactive Hold/Tap -->
+    <div class="relative z-20 flex flex-col items-center justify-center my-auto text-center max-w-2xl mx-auto">
+      <div class="relative flex items-center justify-center mb-8 sm:mb-10">
+        <!-- Rotating Sacred Mandala SVG Ring -->
+        <svg class="mandala-ring w-52 h-52 sm:w-64 sm:h-64 text-[#F4C430]/30 pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
+          <circle cx="100" cy="100" r="90" stroke-dasharray="3 5"/>
+          <circle cx="100" cy="100" r="74" stroke-dasharray="1 4"/>
+          <polygon points="100,14 175,143 25,143" opacity="0.5"/>
+          <polygon points="100,186 175,57 25,57" opacity="0.5"/>
+          <circle cx="100" cy="100" r="52"/>
+        </svg>
+
+        <!-- Interactive Breathing Sun Orb -->
+        <button id="sunOrb"
+          onmousedown="chargeSun(true)" onmouseup="chargeSun(false)" onmouseleave="chargeSun(false)"
+          ontouchstart="chargeSun(true); event.preventDefault();" ontouchend="chargeSun(false)"
+          onclick="pulseSun()"
+          class="sun-orb absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full cursor-pointer flex items-center justify-center border border-[#F4C430]/60"
+          style="background: radial-gradient(circle at 35% 35%, #FFF3B0 0%, #F4C430 40%, #FF7A00 85%, #8F2D00 100%);">
+          <span class="font-mono-hud text-[9px] font-bold uppercase tracking-[0.2em] text-[#2A1000] text-center leading-tight px-2">
+            HOLD / TAP<br/>THE SUN
+          </span>
+        </button>
+      </div>
+
+      <!-- Bionic-Reading Philosophy Line -->
+      <p class="font-serif-ed text-2xl sm:text-4xl leading-snug tracking-wide text-[#F8EFE2]/95">
+        <strong class="font-sans font-bold text-[#F4C430]">Sun</strong>light
+        <strong class="font-sans font-bold text-[#F4C430]">fir</strong>st.
+        <strong class="font-sans font-bold text-[#F4C430]">Baj</strong>ra
+        <strong class="font-sans font-bold text-[#F4C430]">for</strong>
+        <strong class="font-sans font-bold text-[#F4C430]">the</strong>
+        <strong class="font-sans font-bold text-[#F4C430]">bir</strong>ds.
+        <strong class="font-sans font-bold text-[#F4C430]">The</strong>n
+        <strong class="font-sans font-bold text-[#F4C430]">bac</strong>k
+        <strong class="font-sans font-bold text-[#F4C430]">to</strong>
+        <strong class="font-sans font-bold text-[#F4C430]">bui</strong>lding
+        <strong class="font-sans font-bold text-[#F4C430]">wor</strong>lds.
+      </p>
+
+      <p class="mt-4 font-mono-hud text-[11px] tracking-[0.16em] text-[#F4C430]/70">
+        Mulank 3 · Bhagyank 5 · Leo Rising · Phagwara → Everywhere
+      </p>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="relative z-20 max-w-4xl mx-auto w-full flex items-center justify-between">
+      <button onclick="goToScene(3, '#FF3B00')" class="font-mono-hud text-xs uppercase tracking-widest text-[#F8EFE2]/60 hover:text-white cursor-pointer">
+        ← Back
+      </button>
+      <button onclick="goToScene(5, '#0A1AFF')" class="font-cinema text-lg sm:text-xl uppercase tracking-wider px-6 py-2.5 rounded-full bg-[#F4C430] text-[#140B03] hover:bg-[#FF7A00] hover:text-white transition-colors cursor-pointer active:scale-95">
+        DIRECTOR'S CUT →
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 5 — DIRECTOR'S CUT: THE ARTIFACTS (3D Evidence Deck)
+       ======================================================================== -->
+  <section id="scene-5" data-scene="5" class="scene bg-[#0A1AFF] text-[#F8FAFC] flex flex-col justify-between px-5 sm:px-10 pt-20 pb-9">
+    <!-- Top Header -->
+    <div class="max-w-4xl mx-auto w-full flex items-center justify-between">
+      <div>
+        <span class="font-mono-hud text-[10px] uppercase tracking-[0.25em] text-[#CCFF00]">
+          CHAPTER V — DIRECTOR'S CUT
+        </span>
+        <h2 class="font-cinema text-3xl sm:text-5xl uppercase tracking-wide leading-none mt-1">
+          THE EVIDENCE DECK
+        </h2>
+      </div>
+      <span id="deckCounter" class="font-mono-hud text-xs font-bold px-3 py-1 rounded-full bg-black/35 border border-white/25">
+        01 / 05
+      </span>
+    </div>
+
+    <!-- Stacked 3D Clickable / Swipeable Deck -->
+    <div class="relative w-full max-w-md h-[320px] sm:h-[360px] mx-auto my-auto">
+      <div id="evidenceDeck" class="relative w-full h-full">
+        <!-- 5 Cards rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="max-w-4xl mx-auto w-full flex items-center justify-between">
+      <button onclick="goToScene(4, '#0E0905')" class="font-mono-hud text-xs uppercase tracking-widest text-white/75 hover:text-white cursor-pointer">
+        ← Back
+      </button>
+
+      <button onclick="flickNextCard()" class="font-mono-hud text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full bg-white/15 border border-white/30 hover:bg-white hover:text-[#0A1AFF] transition-colors cursor-pointer">
+        Flick Card ↻
+      </button>
+
+      <button onclick="goToScene(6, '#8B0018')" class="font-cinema text-lg sm:text-xl uppercase tracking-wider px-6 py-2.5 rounded-full bg-[#CCFF00] text-black hover:scale-105 active:scale-95 transition-transform cursor-pointer">
+        FINAL FRAME →
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 6 — THE FINAL FRAME: ENTER THE STORY (Crimson, Gold & Black)
+       ======================================================================== -->
+  <section id="scene-6" data-scene="6" class="scene bg-[#0B0607] text-[#F6F4EE] flex flex-col justify-between px-5 sm:px-10 pt-20 pb-9 relative">
+    <!-- Subtle Crimson Vignette -->
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 80% 15%, rgba(255, 30, 66, 0.22), transparent 55%), radial-gradient(circle at 15% 85%, rgba(255, 214, 0, 0.12), transparent 50%);"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto w-full my-auto">
+      <span class="font-mono-hud text-[10px] uppercase tracking-[0.26em] text-[#FF1E42]">
+        FINAL FRAME · YOUR MOVE
+      </span>
+
+      <!-- Typed Closing Line -->
+      <h2 class="font-cinema text-4xl sm:text-6xl uppercase leading-[1.02] text-[#FFD600] mt-2 min-h-[1.1em]">
+        <span id="finalType"></span><span class="cursor-block"></span>
+      </h2>
+
+      <!-- 3 Non-Corporate Vibe Selector Pills -->
+      <div class="mt-6 flex flex-wrap gap-2">
+        <button onclick="setVibe(0)" data-vibe="0" class="vibe-btn px-4 py-2 rounded-full font-mono-hud text-xs border border-[#FFD600] bg-[#FFD600] text-black font-bold cursor-pointer transition-all">
+          ⚡ Build something wild
+        </button>
+        <button onclick="setVibe(1)" data-vibe="1" class="vibe-btn px-4 py-2 rounded-full font-mono-hud text-xs border border-white/25 bg-white/5 text-white/85 hover:border-[#FFD600] cursor-pointer transition-all">
+          🧠 Talk philosophy / art
+        </button>
+        <button onclick="setVibe(2)" data-vibe="2" class="vibe-btn px-4 py-2 rounded-full font-mono-hud text-xs border border-white/25 bg-white/5 text-white/85 hover:border-[#FFD600] cursor-pointer transition-all">
+          ☕ Just say hi
+        </button>
+      </div>
+
+      <!-- Quick 1-Liner Send Box -->
+      <form onsubmit="sendOneLiner(event)" class="mt-5 flex flex-col sm:flex-row gap-2.5">
+        <input id="vibeInput" type="text" required value="Yo Ansh — got a wild idea we should build." class="flex-1 px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#FFD600]" />
+        <button type="submit" class="px-6 py-3 rounded-xl bg-[#FF1E42] text-white font-cinema text-lg uppercase tracking-wider hover:bg-[#FFD600] hover:text-black transition-colors cursor-pointer active:scale-95 shrink-0">
+          SEND LINE →
+        </button>
+      </form>
+
+      <!-- Direct Contact Pills (EDIT YOUR HANDLES BELOW IN 10 SECONDS) -->
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <!-- TODO: Replace with your exact WhatsApp number -->
+        <a href="https://wa.me/919999999999" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-full text-xs font-mono-hud bg-white/8 border border-white/15 hover:border-[#FFD600] transition-colors">
+          WhatsApp ↗
+        </a>
+        <!-- TODO: Replace with your exact Instagram handle -->
+        <a href="https://instagram.com/ansh.ahuja" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-full text-xs font-mono-hud bg-white/8 border border-white/15 hover:border-[#FFD600] transition-colors">
+          Instagram ↗
+        </a>
+        <!-- TODO: Replace with your exact Email -->
+        <button onclick="copyText('ansh.ahuja@example.com', 'Email copied ✓')" class="px-3.5 py-2 rounded-full text-xs font-mono-hud bg-white/8 border border-white/15 hover:border-[#FFD600] transition-colors cursor-pointer">
+          Copy Email
+        </button>
+        <!-- TODO: Replace with your exact LinkedIn URL -->
+        <a href="https://linkedin.com/in/ansh-ahuja" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-full text-xs font-mono-hud bg-white/8 border border-white/15 hover:border-[#FFD600] transition-colors">
+          LinkedIn ↗
+        </a>
+        <!-- TODO: Replace with your exact GitHub URL -->
+        <a href="https://github.com/ansh-ahuja" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-full text-xs font-mono-hud bg-white/8 border border-white/15 hover:border-[#FFD600] transition-colors">
+          GitHub ↗
+        </a>
+      </div>
+
+      <!-- Prominent QR Pass CTA -->
+      <div class="mt-7 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="openQrModal()" class="inline-flex items-center gap-2.5 bg-[#FFD600] text-black font-cinema text-lg uppercase tracking-wider px-5 py-2.5 rounded-full hover:scale-105 active:scale-95 transition-transform cursor-pointer shadow-[0_0_30px_rgba(255,214,0,0.3)]">
+          <span>SHOW QR PASS</span>
+        </button>
+
+        <button onclick="goToScene(1, '#070708')" class="font-mono-hud text-xs uppercase tracking-widest text-white/55 hover:text-[#FFD600] cursor-pointer">
+          ↺ Replay Film
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Credit -->
+    <div class="relative z-10 max-w-3xl mx-auto w-full flex items-center justify-between font-mono-hud text-[10px] uppercase tracking-widest text-white/40">
+      <span>DIRECTED BY ANSH AHUJA</span>
+      <span>PHAGWARA · DELHI · 2026</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       TARANTINO / HOLI SCANNABLE QR PASS MODAL
+       ======================================================================== -->
+  <div id="qrModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-5 bg-black/85 backdrop-blur-md" onclick="closeQrModal()">
+    <div class="w-full max-w-xs rounded-3xl p-6 text-center relative border-2 border-[#FFD600] bg-[#0B0B0D] shadow-[0_0_60px_rgba(255,0,127,0.35)]" onclick="event.stopPropagation()">
+      <button onclick="closeQrModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 text-white text-xs hover:bg-[#FF1E42] transition-colors cursor-pointer" aria-label="Close">✕</button>
+
+      <div class="font-mono-hud text-[10px] uppercase tracking-[0.28em] text-[#FF007F] mb-1">BACKSTAGE PASS</div>
+      <div class="font-cinema text-3xl text-[#FFD600] tracking-wider leading-none mb-4">ANSH AHUJA</div>
+
+      <div class="bg-white p-3.5 rounded-2xl inline-block mb-4 border-4 border-[#00F0FF]">
+        <div id="qrContainer" class="w-[176px] h-[176px] flex items-center justify-center"></div>
+      </div>
+
+      <p class="font-mono-hud text-[10px] text-white/60 mb-4">Scan to enter the frame</p>
+
+      <button onclick="copyCurrentUrl()" class="w-full py-2.5 rounded-xl bg-[#FFD600] text-black font-cinema text-lg uppercase tracking-wider hover:bg-[#CCFF00] transition-colors cursor-pointer active:scale-95">
+        COPY LINK
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-7 left-1/2 -translate-x-1/2 z-[80] px-4 py-2 rounded-full font-mono-hud text-xs font-bold bg-[#FFD600] text-black shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    Copied ✓
+  </div>
+
+  <!-- ========================================================================
+       PURE VANILLA JS ENGINE
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       GLOBAL STATE
+       ------------------------------------------------------------------------ */
+    let currentScene = 1;
+    const TOTAL_SCENES = 6;
+    let isTransitioning = false;
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    /* ------------------------------------------------------------------------
+       WEB AUDIO API — SUBTLE CINEMA SOUND FX (ZERO EXTERNAL FILES)
+       ------------------------------------------------------------------------ */
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) initAudio();
+      document.getElementById("soundLabel").textContent = soundEnabled ? "SFX: ON" : "SFX: OFF";
+      document.getElementById("soundDot").className = soundEnabled
+        ? "w-2 h-2 rounded-full bg-[#CCFF00] shadow-[0_0_8px_#CCFF00]"
+        : "w-2 h-2 rounded-full bg-white/40";
+      if (soundEnabled) playChime();
+    }
+
+    function playTick() {
+      if (!soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520 + Math.random() * 140, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function playBassDrop() {
+      if (!soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(38, audioCtx.currentTime + 0.28);
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.32);
+    }
+
+    function playChime() {
+      if (!soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(528, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime + 0.35);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.48);
+    }
+
+    /* ------------------------------------------------------------------------
+       HUD & SCENE TRANSITION ENGINE
+       ------------------------------------------------------------------------ */
+    function buildHudSegments() {
+      const container = document.getElementById("progressBars");
+      container.innerHTML = "";
+      for (let i = 1; i <= TOTAL_SCENES; i++) {
+        const seg = document.createElement("button");
+        seg.className = "h-1.5 w-5 rounded-full transition-all cursor-pointer";
+        seg.setAttribute("data-seg", i);
+        seg.onclick = () => goToScene(i);
+        container.appendChild(seg);
+      }
+      updateHud();
+    }
+
+    function updateHud() {
+      document.getElementById("frameCounter").textContent = `0${currentScene} / 0${TOTAL_SCENES}`;
+      document.querySelectorAll("[data-seg]").forEach((seg) => {
+        const idx = Number(seg.getAttribute("data-seg"));
+        if (idx === currentScene) {
+          seg.style.backgroundColor = "#FFD600";
+          seg.style.width = "26px";
+        } else if (idx < currentScene) {
+          seg.style.backgroundColor = "rgba(255,214,0,0.45)";
+          seg.style.width = "16px";
+        } else {
+          seg.style.backgroundColor = "rgba(255,255,255,0.22)";
+          seg.style.width = "16px";
+        }
+      });
+    }
+
+    const SCENE_COLORS = {
+      1: "#FFD600",
+      2: "#FF007F",
+      3: "#FF3B00",
+      4: "#F4C430",
+      5: "#0A1AFF",
+      6: "#FF1E42"
+    };
+
+    function goToScene(target, wipeColor) {
+      if (target < 1 || target > TOTAL_SCENES || target === currentScene || isTransitioning) return;
+      isTransitioning = true;
+      playBassDrop();
+
+      const curtain = document.getElementById("shutterCurtain");
+      curtain.style.backgroundColor = wipeColor || SCENE_COLORS[target] || "#FFD600";
+      curtain.classList.remove("wipe");
+      void curtain.offsetWidth; // trigger reflow
+      curtain.classList.add("wipe");
+
+      setTimeout(() => {
+        document.getElementById(`scene-${currentScene}`).classList.remove("active");
+        currentScene = target;
+        document.getElementById(`scene-${currentScene}`).classList.add("active");
+        updateHud();
+
+        // Trigger scene-specific initializers
+        if (currentScene === 2) resizeHoliCanvas();
+        if (currentScene === 4) resizeStillnessCanvas();
+        if (currentScene === 6) runFinalTypewriter();
+      }, 280);
+
+      setTimeout(() => {
+        isTransitioning = false;
+      }, 640);
+    }
+
+    /* ------------------------------------------------------------------------
+       SCENE 1: COLD OPEN KINETIC TYPEWRITER
+       ------------------------------------------------------------------------ */
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function runColdOpen() {
+      const target = document.getElementById("coldOpenType");
+      target.textContent = "";
+
+      await sleep(320);
+      for (const ch of "Hi, it's Anshu") {
+        target.textContent += ch;
+        playTick();
+        await sleep(ch === "," ? 220 : 52 + Math.random() * 28);
+      }
+
+      // Pause 350ms on the typo
+      await sleep(350);
+
+      // Backspace "u"
+      target.textContent = target.textContent.slice(0, -1);
+      playTick();
+      await sleep(200);
+
+      // Finish " Ahuja."
+      for (const ch of " Ahuja.") {
+        target.textContent += ch;
+        playTick();
+        await sleep(60 + Math.random() * 25);
+      }
+
+      // Flash "// details matter."
+      document.getElementById("detailsFlash").classList.remove("opacity-0");
+      await sleep(340);
+
+      // Stack dramatic lines
+      const lines = ["s1-l1", "s1-l2", "s1-l3", "s1-l4"];
+      for (const id of lines) {
+        document.getElementById(id).classList.add("in");
+        playTick();
+        await sleep(260);
+      }
+
+      // Reveal CTA
+      const btn = document.getElementById("enterBtnWrap");
+      btn.classList.remove("opacity-0", "translate-y-4");
+    }
+
+    /* ------------------------------------------------------------------------
+       SCENE 2: INTERACTIVE HOLI POWDER CANVAS
+       ------------------------------------------------------------------------ */
+    const HOLI_COLORS = ["#FF007F", "#00F0FF", "#FF9900", "#CCFF00", "#9D00FF"];
+    const HOLI_TRUTHS = [
+      "Walking Google of weird ideas.",
+      "2 AM Camus. 7 AM gym.",
+      "35,000 steps in a day.",
+      "Strict veg. Hard no to jowar roti.",
+      "Invented a language: Zelvok.",
+      "Acoustic guitar + Suno AI.",
+      "Watermelon > everything."
+    ];
+
+    let holiCanvas, holiCtx;
+    let holiParticles = [];
+    let holiTruthIdx = 0;
+    let holiBurstCount = 0;
+    let isDraggingHoli = false;
+
+    function initHoliCanvas() {
+      holiCanvas = document.getElementById("holiCanvas");
+      holiCtx = holiCanvas.getContext("2d");
+      resizeHoliCanvas();
+
+      const handleBurst = (x, y, revealTruth = true) => {
+        spawnHoliBurst(x, y);
+        if (revealTruth && holiTruthIdx < HOLI_TRUTHS.length) {
+          spawnTruthChip(x, y, HOLI_TRUTHS[holiTruthIdx]);
+          holiTruthIdx++;
+          document.getElementById("holiCounter").textContent = `${holiTruthIdx} / ${HOLI_TRUTHS.length} TRUTHS UNCOVERED`;
+        }
+        holiBurstCount++;
+        if (holiBurstCount >= 3) {
+          const nextBtn = document.getElementById("holiNextBtn");
+          nextBtn.classList.add("bg-[#CCFF00]", "text-black", "border-[#CCFF00]", "animate-pulse");
+        }
+      };
+
+      holiCanvas.addEventListener("pointerdown", (e) => {
+        isDraggingHoli = true;
+        handleBurst(e.clientX, e.clientY, true);
+      });
+
+      holiCanvas.addEventListener("pointermove", (e) => {
+        if (!isDraggingHoli) return;
+        if (Math.random() < 0.35) spawnHoliBurst(e.clientX, e.clientY, true);
+      });
+
+      window.addEventListener("pointerup", () => { isDraggingHoli = false; });
+
+      requestAnimationFrame(animateHoli);
+    }
+
+    function resizeHoliCanvas() {
+      if (!holiCanvas) return;
+      holiCanvas.width = window.innerWidth;
+      holiCanvas.height = window.innerHeight;
+    }
+
+    function spawnHoliBurst(x, y, light = false) {
+      const color = HOLI_COLORS[Math.floor(Math.random() * HOLI_COLORS.length)];
+      const count = light ? 14 : 42;
+      if (!light) playTick();
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (light ? 1.5 : 2.5) + Math.random() * (light ? 5 : 10);
+        holiParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          radius: 3 + Math.random() * (light ? 10 : 20),
+          color,
+          alpha: 0.9,
+          decay: 0.012 + Math.random() * 0.014
+        });
+      }
+    }
+
+    function spawnTruthChip(x, y, text) {
+      const layer = document.getElementById("holiTruthLayer");
+      const chip = document.createElement("div");
+      const color = HOLI_COLORS[holiTruthIdx % HOLI_COLORS.length];
+      // Clamp position inside safe viewport bounds
+      const safeX = Math.max(110, Math.min(window.innerWidth - 110, x));
+      const safeY = Math.max(135, Math.min(window.innerHeight - 125, y));
+      const rot = (Math.random() * 10 - 5).toFixed(1) + "deg";
+
+      chip.className = "holi-chip font-syne font-extrabold text-sm sm:text-lg px-4 py-2 rounded-full bg-black/75 border-2 whitespace-nowrap";
+      chip.style.left = safeX + "px";
+      chip.style.top = safeY + "px";
+      chip.style.borderColor = color;
+      chip.style.color = "#FFFFFF";
+      chip.style.setProperty("--rot", rot);
+      chip.textContent = text;
+      layer.appendChild(chip);
+    }
+
+    function animateHoli() {
+      if (currentScene === 2 && holiCtx) {
+        // Gentle fade leaves painterly gulal trails
+        holiCtx.fillStyle = "rgba(17, 17, 20, 0.08)";
+        holiCtx.fillRect(0, 0, holiCanvas.width, holiCanvas.height);
+
+        for (let i = holiParticles.length - 1; i >= 0; i--) {
+          const p = holiParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.93;
+          p.vy *= 0.93;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0.02) {
+            holiParticles.splice(i, 1);
+            continue;
+          }
+
+          holiCtx.save();
+          holiCtx.globalAlpha = p.alpha;
+          holiCtx.fillStyle = p.color;
+          holiCtx.beginPath();
+          holiCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          holiCtx.fill();
+          holiCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateHoli);
+    }
+
+    /* ------------------------------------------------------------------------
+       SCENE 3: THE PARADOX (4 VIOLENT PALETTE DUALITIES)
+       ------------------------------------------------------------------------ */
+    const PARADOXES = [
+      {
+        left: "TARANTINO",
+        right: "HOLI",
+        line: '"Blood-orange framing, festival-level color. Loud vision, zero boring frames."',
+        bg: "#FF3B00",
+        fg: "#0A0A0A"
+      },
+      {
+        left: "SPIRITUAL",
+        right: "AMBITIOUS",
+        line: '"Stillness in the morning, building empires by noon."',
+        bg: "#120B2E",
+        fg: "#F4C430"
+      },
+      {
+        left: "OLD MONEY",
+        right: "WEIRD IDEAS",
+        line: '"Custom cuffs for the watch. A 90-card game in the backpack."',
+        bg: "#0E2A1F",
+        fg: "#F4EFE6"
+      },
+      {
+        left: "CAMUS",
+        right: "GOVINDA",
+        line: '"Existential dread at midnight, 90s Bollywood comedy at lunch."',
+        bg: "#FFD600",
+        fg: "#111111"
+      }
+    ];
+
+    let paradoxIdx = 0;
+
+    function flipParadox() {
+      playBassDrop();
+      const card = document.getElementById("paradoxCard");
+      const sec = document.getElementById("scene-3");
+      card.classList.add("flipping");
+
+      setTimeout(() => {
+        paradoxIdx = (paradoxIdx + 1) % PARADOXES.length;
+        const p = PARADOXES[paradoxIdx];
+        sec.style.backgroundColor = p.bg;
+        sec.style.color = p.fg;
+        document.getElementById("pLeft").textContent = p.left;
+        document.getElementById("pRight").textContent = p.right;
+        document.getElementById("pLine").textContent = p.line;
+        document.getElementById("paradoxCount").textContent = `0${paradoxIdx + 1} / 0${PARADOXES.length}`;
+        card.classList.remove("flipping");
+      }, 220);
+    }
+
+    /* ------------------------------------------------------------------------
+       SCENE 4: THE STILLNESS (BAJRA SEEDS + GLIDING BIRDS)
+       ------------------------------------------------------------------------ */
+    let stillCanvas, stillCtx;
+    let bajraSeeds = [];
+    let birds = [];
+    let sunCharging = false;
+
+    function initStillnessCanvas() {
+      stillCanvas = document.getElementById("stillnessCanvas");
+      stillCtx = stillCanvas.getContext("2d");
+      resizeStillnessCanvas();
+      requestAnimationFrame(animateStillness);
+    }
+
+    function resizeStillnessCanvas() {
+      if (!stillCanvas) return;
+      stillCanvas.width = window.innerWidth;
+      stillCanvas.height = window.innerHeight;
+    }
+
+    function chargeSun(active) {
+      sunCharging = active;
+      const orb = document.getElementById("sunOrb");
+      if (active) {
+        orb.classList.add("charged");
+        playChime();
+        scatterBajra(22);
+        spawnBird();
+      } else {
+        orb.classList.remove("charged");
+      }
+    }
+
+    function pulseSun() {
+      playChime();
+      scatterBajra(18);
+      spawnBird();
+    }
+
+    function scatterBajra(count) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.44;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.2 + Math.random() * 3.5;
+        bajraSeeds.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          r: 1.5 + Math.random() * 2.5,
+          alpha: 0.95
+        });
+      }
+    }
+
+    function spawnBird() {
+      birds.push({
+        x: -40,
+        y: window.innerHeight * (0.18 + Math.random() * 0.35),
+        vx: 1.6 + Math.random() * 1.4,
+        wing: Math.random() * Math.PI,
+        scale: 0.7 + Math.random() * 0.6
+      });
+    }
+
+    function animateStillness() {
+      if (currentScene === 4 && stillCtx) {
+        stillCtx.clearRect(0, 0, stillCanvas.width, stillCanvas.height);
+
+        if (sunCharging && Math.random() < 0.35) scatterBajra(3);
+
+        // Draw golden bajra seed particles
+        for (let i = bajraSeeds.length - 1; i >= 0; i--) {
+          const s = bajraSeeds[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.03; // gentle gravity
+          s.alpha -= 0.008;
+          if (s.alpha <= 0.02) {
+            bajraSeeds.splice(i, 1);
+            continue;
+          }
+          stillCtx.fillStyle = `rgba(244, 196, 48, ${s.alpha})`;
+          stillCtx.beginPath();
+          stillCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          stillCtx.fill();
+        }
+
+        // Draw subtle stylized bird silhouettes
+        for (let i = birds.length - 1; i >= 0; i--) {
+          const b = birds[i];
+          b.x += b.vx;
+          b.wing += 0.12;
+          if (b.x > stillCanvas.width + 60) {
+            birds.splice(i, 1);
+            continue;
+          }
+          const flap = Math.sin(b.wing) * 6 * b.scale;
+          stillCtx.strokeStyle = "rgba(244, 196, 48, 0.55)";
+          stillCtx.lineWidth = 1.6;
+          stillCtx.beginPath();
+          stillCtx.moveTo(b.x - 10 * b.scale, b.y - flap);
+          stillCtx.quadraticCurveTo(b.x - 4 * b.scale, b.y - 6 * b.scale, b.x, b.y);
+          stillCtx.quadraticCurveTo(b.x + 4 * b.scale, b.y - 6 * b.scale, b.x + 10 * b.scale, b.y - flap);
+          stillCtx.stroke();
+        }
+      }
+      requestAnimationFrame(animateStillness);
+    }
+
+    /* ------------------------------------------------------------------------
+       SCENE 5: 3D EVIDENCE DECK (5 VISUAL ARTIFACT CARDS)
+       ------------------------------------------------------------------------ */
+    const ARTIFACTS = [
+      {
+        title: "DESI RIZZZ",
+        badge: "01 · BEVERAGE",
+        line: "Non-alcoholic fruit beer. Three z's. Barbara font. Don't get it wrong.",
+        bg: "#FFD600",
+        fg: "#0B0B0C",
+        svg: `<svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 2h8l-1 7a4 4 0 0 1-6 0L8 2z"/><path d="M12 13v9m-4 0h8"/></svg>`
+      },
+      {
+        title: "THE CODEX OF PARADOXICAL GROWTH",
+        badge: "02 · BOOK",
+        line: "37 pages of existential chaos, self-published in Bionic Reading.",
+        bg: "#F8FAFC",
+        fg: "#0A1AFF",
+        svg: `<svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
+      },
+      {
+        title: "PARADOX: THE APEX CODEX",
+        badge: "03 · 90-CARD GAME",
+        line: "A 90-card strategic tabletop game. Kinetic, Lexicon, Aesthetic, Void, Paradox.",
+        bg: "#FF007F",
+        fg: "#FFFFFF",
+        svg: `<svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="18" rx="2"/><path d="M16 7h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6"/></svg>`
+      },
+      {
+        title: "CAROL M PRO & CXL",
+        badge: "04 · CINEMA & AGENCY",
+        line: "Cinema from Dhiman Film City. Brands, edits, and stories that actually hit.",
+        bg: "#111114",
+        fg: "#CCFF00",
+        svg: `<svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>`
+      },
+      {
+        title: "ZELVOK & CODE",
+        badge: "05 · CONLANG & APPS",
+        line: "An invented language + late-night single-page web apps shipped on GitHub.",
+        bg: "#00F0FF",
+        fg: "#09090B",
+        svg: `<svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
+      }
+    ];
+
+    let deckOrder = [0, 1, 2, 3, 4];
+
+    function renderDeck() {
+      const container = document.getElementById("evidenceDeck");
+      container.innerHTML = "";
+
+      // Render from back to front so top card is last in DOM
+      [...deckOrder].reverse().forEach((artIdx, revPos) => {
+        const depth = deckOrder.length - 1 - revPos; // 0 = top card
+        const a = ARTIFACTS[artIdx];
+        const card = document.createElement("div");
+        card.className = "deck-card p-6 sm:p-7 flex flex-col justify-between shadow-2xl border-2 border-black/15";
+        card.style.backgroundColor = a.bg;
+        card.style.color = a.fg;
+
+        const rot = depth === 0 ? 0 : (depth % 2 === 0 ? 3.5 : -3.5) * depth;
+        const ty = depth * 10;
+        const sc = 1 - depth * 0.045;
+        card.style.transform = `translateY(${ty}px) scale(${sc}) rotate(${rot}deg)`;
+        card.style.zIndex = 20 - depth;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <span class="font-mono-hud text-[10px] font-bold uppercase tracking-[0.2em] opacity-80">${a.badge}</span>
+            ${a.svg}
+          </div>
+          <div>
+            <h3 class="font-cinema text-3xl sm:text-4xl uppercase leading-[1.02] tracking-wide">${a.title}</h3>
+            <p class="mt-3 text-sm sm:text-base font-medium leading-relaxed opacity-90">${a.line}</p>
+          </div>
+          <div class="pt-3 border-t border-current/20 flex items-center justify-between font-mono-hud text-[10px] uppercase tracking-widest opacity-75">
+            <span>TAP TO FLICK</span>
+            <span>→</span>
+          </div>
+        `;
+
+        if (depth === 0) {
+          card.onclick = () => flickNextCard(card);
+        }
+
+        container.appendChild(card);
+      });
+
+      document.getElementById("deckCounter").textContent = `0${deckOrder[0] + 1} / 0${ARTIFACTS.length}`;
+    }
+
+    function flickNextCard(cardEl) {
+      playTick();
+      const topCard = cardEl || document.getElementById("evidenceDeck").lastElementChild;
+      if (topCard) topCard.classList.add("flick-out");
+      setTimeout(() => {
+        const first = deckOrder.shift();
+        deckOrder.push(first);
+        renderDeck();
+      }, 240);
+    }
+
+    /* ------------------------------------------------------------------------
+       SCENE 6: FINAL FRAME TYPEWRITER, VIBE PILLS & 1-LINER
+       ------------------------------------------------------------------------ */
+    let finalTyped = false;
+    async function runFinalTypewriter() {
+      if (finalTyped) return;
+      finalTyped = true;
+      const el = document.getElementById("finalType");
+      el.textContent = "";
+      for (const ch of "Now you know a sliver. Your move.") {
+        el.textContent += ch;
+        playTick();
+        await sleep(ch === "." ? 260 : 48);
+      }
+    }
+
+    const VIBE_PROMPTS = [
+      "Yo Ansh — got a wild idea we should build.",
+      "Ansh, let's talk Camus, cinema, or weird theories.",
+      "Hey Ansh! Just saw your reel and wanted to say hi."
+    ];
+
+    function setVibe(idx) {
+      playTick();
+      document.querySelectorAll(".vibe-btn").forEach((b) => {
+        const active = Number(b.getAttribute("data-vibe")) === idx;
+        b.className = active
+          ? "vibe-btn px-4 py-2 rounded-full font-mono-hud text-xs border border-[#FFD600] bg-[#FFD600] text-black font-bold cursor-pointer transition-all"
+          : "vibe-btn px-4 py-2 rounded-full font-mono-hud text-xs border border-white/25 bg-white/5 text-white/85 hover:border-[#FFD600] cursor-pointer transition-all";
+      });
+      document.getElementById("vibeInput").value = VIBE_PROMPTS[idx];
+    }
+
+    function sendOneLiner(e) {
+      e.preventDefault();
+      const msg = document.getElementById("vibeInput").value.trim();
+      copyText(msg, "1-liner copied! Paste on WhatsApp / IG ✓");
+      playChime();
+    }
+
+    /* ------------------------------------------------------------------------
+       QR MODAL & CLIPBOARD UTILS
+       ------------------------------------------------------------------------ */
+    let qrBuilt = false;
+    function openQrModal() {
+      playTick();
+      const modal = document.getElementById("qrModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (!qrBuilt) {
+        const box = document.getElementById("qrContainer");
+        box.innerHTML = "";
+        const shareUrl = window.location.href.startsWith("http")
+          ? window.location.href
+          : "https://ansh-ahuja.github.io";
+
+        try {
+          if (typeof QRCode !== "undefined") {
+            new QRCode(box, {
+              text: shareUrl,
+              width: 176,
+              height: 176,
+              colorDark: "#070708",
+              colorLight: "#FFFFFF",
+              correctLevel: QRCode.CorrectLevel.H
+            });
+            qrBuilt = true;
+          } else {
+            throw new Error("QR lib offline");
+          }
+        } catch {
+          box.innerHTML = `<span class="text-[11px] font-mono-hud text-black">Host online to generate live QR</span>`;
+        }
+      }
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById("qrModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyCurrentUrl() {
+      const url = window.location.href.startsWith("http")
+        ? window.location.href
+        : "https://ansh-ahuja.github.io";
+      copyText(url, "Link copied ✓");
+    }
+
+    function copyText(text, toastMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(toastMsg || "Copied ✓");
+      } catch {
+        showToast("Copy unavailable");
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-3");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add("opacity-0", "translate-y-3");
+      }, 2400);
+    }
+
+    /* ------------------------------------------------------------------------
+       KEYBOARD & MOBILE SWIPE NAVIGATION
+       ------------------------------------------------------------------------ */
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        goToScene(currentScene + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goToScene(currentScene - 1);
+      } else if (e.key === "Escape") {
+        closeQrModal();
+      }
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    window.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchend", (e) => {
+      // Avoid hijacking Holi canvas painting in Scene 2
+      if (currentScene === 2) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goToScene(currentScene + 1);
+        else goToScene(currentScene - 1);
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      resizeHoliCanvas();
+      resizeStillnessCanvas();
+    });
+
+    /* ------------------------------------------------------------------------
+       BOOTSTRAP
+       ------------------------------------------------------------------------ */
+    window.addEventListener("DOMContentLoaded", () => {
+      buildHudSegments();
+      initHoliCanvas();
+      initStillnessCanvas();
+      renderDeck();
+      runColdOpen();
+    });
+  </script>
+</body>
+</html>
