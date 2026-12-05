@@ -45,6 +45,7 @@
     body.intro-locked .chapter-rail,
     body.intro-locked .hud-top-right,
     body.intro-locked .library-fab,
+    body.intro-locked .trivia-dock,
     body.intro-locked .scroll-progress-track,
     body.intro-locked main {
       opacity: 0;
@@ -54,6 +55,7 @@
     .chapter-rail,
     .hud-top-right,
     .library-fab,
+    .trivia-dock,
     .scroll-progress-track,
     main {
       transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -280,8 +282,8 @@
     }
 
     #track-2 { height: 260vh; }
-    #track-3 { height: 230vh; }
-    #track-4 { height: 190vh; }
+    #track-3 { height: 180vh; }
+    #track-4 { height: 150vh; }
     #track-5 { height: 310vh; }
     #track-6 { min-height: 100vh; }
 
@@ -1726,6 +1728,28 @@
       transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
     }
 
+    .contact-chip { padding: 7px 14px; }
+
+    .avail-line {
+      margin: 14px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: rgba(244, 242, 237, 0.55);
+      text-transform: uppercase;
+    }
+
+    .avail-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.7);
+    }
+
     .contact-chip:hover {
       border-color: #F5B700;
       background: rgba(245, 183, 0, 0.14);
@@ -2318,22 +2342,22 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 10px 16px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.12em;
-      background: rgba(14, 15, 24, 0.92);
-      border: 1.5px solid rgba(245, 183, 0, 0.55);
-      color: #F5B700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(245, 183, 0, 0.18);
-      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      background: rgba(14, 15, 24, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(244, 242, 237, 0.62);
+      opacity: 0.75;
+      transition: opacity 0.25s ease, border-color 0.25s ease, color 0.25s ease;
     }
 
     .library-fab:hover {
-      transform: translateY(-2px);
-      background: #F5B700;
-      color: #08080A;
+      opacity: 1;
+      border-color: rgba(245, 183, 0, 0.5);
+      color: #F4F2ED;
     }
 
     .library-fab:active {
@@ -2628,98 +2652,66 @@
     /* ==========================================================================
        14. RANDOM FUN TRIVIA / FACTS POP-UP & VAULT MODAL
        ========================================================================== */
-    .trivia-popup {
+    .trivia-dock {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 960;
-      width: min(310px, calc(100vw - 32px));
-      background: rgba(14, 16, 26, 0.95);
-      border: 1.5px solid rgba(0, 240, 255, 0.48);
-      border-radius: 20px;
-      padding: 14px 16px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 24px rgba(0, 240, 255, 0.14);
-      cursor: pointer;
-      opacity: 0;
-      transform: translateY(24px) scale(0.95);
-      pointer-events: none;
-      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.2s ease;
-    }
-
-    .trivia-popup.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    .trivia-popup:hover {
-      border-color: #F5B700;
-    }
-
-    .trivia-popup-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 7px;
-    }
-
-    .trivia-pill {
+      bottom: 18px;
+      right: 18px;
+      z-index: 940;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      color: #00F0FF;
-      text-transform: uppercase;
-    }
-
-    .trivia-pulse {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #00F0FF;
-      box-shadow: 0 0 8px #00F0FF;
-    }
-
-    .trivia-dismiss {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.72);
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .trivia-dismiss:hover {
-      background: #E63946;
-      color: #FFFFFF;
-    }
-
-    .trivia-popup-text {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.48;
-      color: #F4F2ED;
-      font-weight: 500;
-    }
-
-    .trivia-popup-cta {
-      margin-top: 9px;
-      font-size: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.12em;
-      color: #F5B700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      background: rgba(14, 15, 24, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(244, 242, 237, 0.62);
+      opacity: 0.75;
+      transition: opacity 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .trivia-dock:hover {
+      opacity: 1;
+      border-color: rgba(245, 183, 0, 0.5);
+      color: #F4F2ED;
+    }
+
+    .trivia-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #E63946;
+      border: 2px solid #0B0B10;
+      opacity: 0;
+      transform: scale(0);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .trivia-dock.has-new {
+      opacity: 1;
+    }
+
+    .trivia-dock.has-new .trivia-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* calmer top-right HUD */
+    .hud-pill {
+      background: rgba(12, 13, 18, 0.55);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: rgba(244, 242, 237, 0.65);
+    }
+
+    .hud-pill-save:hover {
+      background: transparent;
+      border-color: rgba(245, 183, 0, 0.5);
+      color: #F4F2ED;
     }
 
     .trivia-modal-card {
@@ -2777,12 +2769,6 @@
       flex-wrap: wrap;
     }
 
-    @media (max-width: 520px) {
-      .trivia-popup {
-        bottom: 66px;
-        right: 14px;
-      }
-    }
   </style>
 </head>
 <body class="intro-locked">
@@ -2799,21 +2785,14 @@
 
   <!-- Floating Top-Right HUD (SFX, SAVE CONTACT & QR PASS) -->
   <div class="hud-top-right">
-    <button type="button" class="hud-pill font-mono" onclick="toggleSound()" aria-label="Toggle Sound FX">
-      <span id="sfxDot" class="sfx-dot"></span>
-      <span id="sfxText">SFX OFF</span>
-    </button>
     <button type="button" class="hud-pill hud-pill-save font-mono" onclick="handleSaveContact()">
       SAVE CONTACT
-    </button>
-    <button type="button" class="hud-pill hud-pill-qr font-mono" onclick="openQrModal()">
-      QR PASS
     </button>
   </div>
 
   <!-- Floating Bottom-Left Library Trigger -->
   <button type="button" class="library-fab font-mono" onclick="openLibraryModal()" aria-label="Open Floating Library">
-    <span>✦ LIBRARY</span>
+    <span>✦ Library</span>
   </button>
 
   <!-- Zelvok / Zeblock Mode Banner -->
@@ -2837,7 +2816,6 @@
       </h1>
 
       <p id="c1Sub" class="c1-sub font-mono">// Ansh. Details matter.</p>
-      <p id="c1Greeting" class="c1-greeting font-mono"></p>
 
       <form id="introGate" class="intro-prompt-form" onsubmit="unlockWithVisitorName(event)">
         <label for="visitorNameInput" class="intro-prompt-q">What should I call you?</label>
@@ -2846,21 +2824,14 @@
             id="visitorNameInput"
             class="intro-gate-input"
             type="text"
-            placeholder="Your name (if you feel like sharing)..."
+            placeholder="Your name"
             autocomplete="given-name"
             maxlength="40"
             oninput="onVisitorNameInput()"
           />
           <button id="introEnterBtn" type="submit" class="intro-enter-btn" aria-label="Continue">↵</button>
         </div>
-        <div id="introEnterHint" class="intro-enter-hint font-mono">press enter ↵</div>
       </form>
-
-      <div id="introSkipRow" class="intro-skip-row">
-        <button type="button" class="intro-skip-btn font-mono" onclick="dismissIntroFreely()">
-          just looking around — enter without typing →
-        </button>
-      </div>
     </div>
   </div>
 
@@ -2874,11 +2845,6 @@
 
         <div class="chapter-inner">
           <div class="glitch-stage">
-            <div class="c2-top-row font-mono">
-              <span class="c2-eyebrow">01 · OPERATING SYSTEM</span>
-              <span id="c2StepBadge" class="c2-step-badge">1 / 5</span>
-            </div>
-
             <h2 class="c2-lead font-display" onclick="handleNameTripleTap()" style="cursor:pointer;">JACK OF ALL TRADES,</h2>
 
             <div class="glitch-wrap">
@@ -2903,67 +2869,23 @@
          ====================================================================== -->
     <section id="track-vibe" class="vibe-check-section" aria-label="Your turn">
       <div class="vibe-check-grid">
-        <!-- Card A: Hobbies -> Playful Email / DOB Check -->
         <div class="vibe-card">
-          <span class="vibe-kicker font-mono">SIDE QUEST · COMPLETELY OPTIONAL</span>
-          <h3 class="vibe-q font-display">What are your hobbies?</h3>
-          <p class="vibe-sub">I just showed you my brain's open tabs. Fair trade—what pulls you in?</p>
-
+          <h3 class="vibe-q font-display">What pulls you in?</h3>
           <form onsubmit="submitVisitorHobbies(event)">
             <div class="vibe-input-row">
-              <input
-                id="visitorHobbiesInput"
-                class="vibe-input"
-                type="text"
-                placeholder="e.g. music, cinema, building things, late-night walks..."
-                maxlength="100"
-              />
+              <input id="visitorHobbiesInput" class="vibe-input" type="text" placeholder="music, cinema, building things..." maxlength="100" />
               <button type="submit" class="vibe-send-btn font-mono">SHARE ↵</button>
             </div>
           </form>
-
-          <div class="vibe-quick-tags font-mono">
-            <button type="button" class="vibe-tag" onclick="pickQuickHobby('Music & late-night playlists')">Music</button>
-            <button type="button" class="vibe-tag" onclick="pickQuickHobby('Building side projects')">Building</button>
-            <button type="button" class="vibe-tag" onclick="pickQuickHobby('Cinema & storytelling')">Cinema</button>
-            <button type="button" class="vibe-tag" onclick="pickQuickHobby('Reading & overthinking')">Philosophy</button>
-          </div>
-
-          <!-- Reveals organically right after sharing hobbies -->
-          <div id="vibeEmailFollowup" class="vibe-followup">
-            <p id="vibeHobbyReply" class="vibe-reply-note font-mono"></p>
-            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #F4F2ED; font-weight: 500;">
-              Also—what’s your <strong>date of birth or email</strong>, just so I know it’s not my ex coming back here again and again?
-            </p>
-            <form onsubmit="submitVisitorIdentity(event)">
-              <div class="vibe-input-row">
-                <input
-                  id="visitorIdentityInput"
-                  class="vibe-input"
-                  type="text"
-                  placeholder="your email or DOB (e.g. 12 Apr / name@email.com)"
-                  maxlength="80"
-                />
-                <button type="submit" class="vibe-send-btn font-mono">VERIFY ↵</button>
-              </div>
-            </form>
-            <button type="button" class="vibe-skip-mini font-mono" onclick="skipVisitorIdentity()">
-              skip — I promise I'm not your ex →
-            </button>
-          </div>
+          <p id="vibeHobbyReply" class="vibe-reply-note font-mono"></p>
         </div>
 
-        <!-- Card B: Random Thought Question — Do you know about ADHD? -->
-        <div class="vibe-card" style="border-color: rgba(245, 183, 0, 0.24);">
-          <span class="vibe-kicker font-mono" style="color: #F5B700;">RANDOM QUESTION · CONTEXT FOR THIS SITE</span>
+        <div class="vibe-card">
           <h3 class="vibe-q font-display">Do you know about ADHD?</h3>
-          <p class="vibe-sub">Honest answer. It explains about 80% of why this page—and my life—looks the way it does.</p>
-
           <div class="adhd-choices font-mono">
-            <button type="button" class="adhd-btn" data-adhd="yes" onclick="answerAdhdQuestion('yes')">YES, I DO</button>
-            <button type="button" class="adhd-btn" data-adhd="no" onclick="answerAdhdQuestion('no')">NO, TELL ME</button>
+            <button type="button" class="adhd-btn" data-adhd="yes" onclick="answerAdhdQuestion('yes')">YES</button>
+            <button type="button" class="adhd-btn" data-adhd="no" onclick="answerAdhdQuestion('no')">NO</button>
           </div>
-
           <div id="adhdAnswerBox" class="adhd-answer-box"></div>
         </div>
       </div>
@@ -2976,15 +2898,13 @@
       <div class="chapter-sticky">
         <div class="chapter-inner">
           <div class="c3-header">
-            <span class="c3-kicker font-mono">02 · DUALITY</span>
             <h2 class="c3-title font-display">Two Tabs Always Open</h2>
           </div>
 
           <div class="c3-pills">
-            <button type="button" class="c3-pill active font-mono" data-vibe="0" onclick="scrollToSubStep(3, 0, 4)">2 AM vs 2 PM</button>
-            <button type="button" class="c3-pill font-mono" data-vibe="1" onclick="scrollToSubStep(3, 1, 4)">The Mind</button>
-            <button type="button" class="c3-pill font-mono" data-vibe="2" onclick="scrollToSubStep(3, 2, 4)">The Aesthetic</button>
-            <button type="button" class="c3-pill font-mono" data-vibe="3" onclick="scrollToSubStep(3, 3, 4)">The Engine</button>
+            <button type="button" class="c3-pill active font-mono" data-vibe="0" onclick="scrollToSubStep(3, 0, 3)">2 AM vs 2 PM</button>
+            <button type="button" class="c3-pill font-mono" data-vibe="1" onclick="scrollToSubStep(3, 1, 3)">The Mind</button>
+            <button type="button" class="c3-pill font-mono" data-vibe="2" onclick="scrollToSubStep(3, 2, 3)">The Engine</button>
           </div>
 
           <div id="c3Stage" class="c3-stage"></div>
@@ -3000,11 +2920,6 @@
         <div class="golden-halo" aria-hidden="true"></div>
 
         <div class="chapter-inner thought-wrap">
-          <div class="thought-top font-mono">
-            <span>03 · THE THOUGHT</span>
-            <span id="c4Counter">01 / 03</span>
-          </div>
-
           <div id="thoughtStage" class="thought-stage"></div>
 
           <div id="c4Dots" class="substep-dots"></div>
@@ -3020,10 +2935,8 @@
         <div class="chapter-inner">
           <div class="scanner-header">
             <div>
-              <span class="scanner-kicker font-mono">04 · ARCHIVE</span>
               <h2 class="scanner-title font-display">PROJECT SCANNER</h2>
             </div>
-            <span id="scannerCounter" class="scanner-counter font-mono">01 / 06</span>
           </div>
 
           <div id="deckViewport" class="deck-viewport"></div>
@@ -3039,7 +2952,6 @@
     <section id="track-6" class="chapter-track" data-chapter="6">
       <div class="chapter-sticky">
         <div class="chapter-inner">
-          <span class="c6-kicker font-mono">05 · THE FINAL FRAME</span>
           <h2 class="c6-title font-display">Enough scrolling. Let's talk.</h2>
 
           <div class="c6-vibes">
@@ -3072,31 +2984,13 @@
 
           <!-- Direct Contact Links (Hover or Tap for Live Profile Preview) -->
           <div class="contact-chips font-mono">
-            <a class="contact-chip" data-social="email" href="mailto:ansh12042005@gmail.com">
-              <img class="chip-mini-pfp" src="https://github.com/ahujadiclip.png" alt="" onerror="this.style.display='none'" />
-              <span>Email ↗</span>
-            </a>
-            <a class="contact-chip" data-social="linkedin" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
-              <img class="chip-mini-pfp" src="https://github.com/ahujadiclip.png" alt="" onerror="this.style.display='none'" />
-              <span>LinkedIn ↗</span>
-            </a>
-            <a class="contact-chip" data-social="github" href="https://github.com/ahujadiclip" target="_blank" rel="noopener noreferrer">
-              <img class="chip-mini-pfp" src="https://github.com/ahujadiclip.png" alt="" onerror="this.style.display='none'" />
-              <span>GitHub ↗</span>
-            </a>
-            <a class="contact-chip" data-social="instagram" href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-              <img class="chip-mini-pfp" src="https://github.com/ahujadiclip.png" alt="" onerror="this.style.display='none'" />
-              <span>Instagram ↗</span>
-            </a>
-            <a class="contact-chip" data-social="pinterest" href="https://in.pinterest.com/ahujadiclip/" target="_blank" rel="noopener noreferrer">
-              <img class="chip-mini-pfp" src="https://github.com/ahujadiclip.png" alt="" onerror="this.style.display='none'" />
-              <span>Pinterest ↗</span>
-            </a>
-            <a class="contact-chip" data-social="whatsapp" href="https://wa.me/917814288217" target="_blank" rel="noopener noreferrer">
-              <img class="chip-mini-pfp" src="https://github.com/ahujadiclip.png" alt="" onerror="this.style.display='none'" />
-              <span>WhatsApp ↗</span>
-            </a>
+            <a class="contact-chip" data-tap="email" href="mailto:ansh12042005@gmail.com"><span>Email ↗</span></a>
+            <a class="contact-chip" data-tap="linkedin" href="https://linkedin.com" target="_blank" rel="noopener noreferrer"><span>LinkedIn ↗</span></a>
+            <a class="contact-chip" data-tap="github" href="https://github.com/ahujadiclip" target="_blank" rel="noopener noreferrer"><span>GitHub ↗</span></a>
+            <a class="contact-chip" data-tap="instagram" href="https://instagram.com" target="_blank" rel="noopener noreferrer"><span>Instagram ↗</span></a>
+            <a class="contact-chip" data-tap="whatsapp" href="https://wa.me/917814288217" target="_blank" rel="noopener noreferrer"><span>WhatsApp ↗</span></a>
           </div>
+          <p class="avail-line font-mono"><span class="avail-dot"></span>Available for collabs · ideas · chai</p>
         </div>
       </div>
     </section>
@@ -3468,24 +3362,17 @@
   <!-- FLOATING SOCIAL PROFILE PREVIEW POPOVER -->
   <div id="socialPreviewCard" class="social-preview-card" role="tooltip" aria-hidden="true"></div>
 
-  <!-- RANDOM FUN TRIVIA / FACTS POP-UP -->
-  <div id="triviaPopup" class="trivia-popup" onclick="openTriviaVault()" role="status" aria-live="polite">
-    <div class="trivia-popup-top">
-      <span class="trivia-pill font-mono"><span class="trivia-pulse"></span> RANDOM TRIVIA</span>
-      <button type="button" class="trivia-dismiss" onclick="dismissTriviaPopup(event)" aria-label="Dismiss trivia">✕</button>
-    </div>
-    <p id="triviaPopupText" class="trivia-popup-text"></p>
-    <div class="trivia-popup-cta font-mono">
-      <span>TAP FOR MORE FACTS ✦</span>
-      <span id="triviaPopupCount">01 / 18</span>
-    </div>
-  </div>
+  <!-- FUN FACTS DOCK: sits quietly in the corner; a red dot appears now and then when there's a "new" fact -->
+  <button type="button" id="triviaDock" class="trivia-dock font-mono" onclick="openTriviaVault()" aria-label="Fun facts">
+    <span>Fun facts</span>
+    <span id="triviaDot" class="trivia-dot" aria-hidden="true"></span>
+  </button>
 
   <!-- INTERACTIVE FUN FACTS VAULT MODAL -->
   <div id="triviaModal" class="modal-backdrop" onclick="closeTriviaVault()" role="dialog" aria-modal="true" aria-label="Ansh Fun Facts & Trivia">
     <div class="trivia-modal-card" onclick="event.stopPropagation()">
       <button type="button" class="modal-close" onclick="closeTriviaVault()" aria-label="Close">✕</button>
-      <div class="font-mono" style="font-size: 10px; letter-spacing: 0.2em; color: #00F0FF; font-weight: 700;">✦ UNLOCKED TRIVIA VAULT</div>
+      <div class="font-mono" style="font-size: 10px; letter-spacing: 0.2em; color: #00F0FF; font-weight: 700;">✦ FUN FACTS</div>
       <h3 class="font-display" style="margin: 4px 0 0; font-size: 22px; color: #FFFFFF;">Random Facts About Ansh</h3>
 
       <div class="trivia-fact-stage" onclick="nextTriviaFact()" style="cursor: pointer;" title="Tap for next fact">
@@ -3510,8 +3397,72 @@
        ANSH AHUJA — SCROLLYTELLING ENGINE, LIVE PREVIEWS, LIBRARY & SMART VCARD
        ======================================================================== */
 
-    // TODO: Paste your deployed Google Apps Script Web App URL here to push ALL visitor inputs live to "Ansh Ahuja - Contact Pings"
+    // Google Apps Script web app: every visitor input is pushed here silently (rows land in the Excel / Google Sheet)
     const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzblclOJp1h5xiR_KNhbIPA2VV4twocmkT7A_ari3v9NDcF6q358s5pBDi93IaYrt9Z1Q/exec';
+
+    /* Passive context: collected once, attached to every row. Visitor is never asked. */
+    const PASSIVE = (function () {
+      let visits = 1;
+      try {
+        visits = (parseInt(localStorage.getItem('ansh_visit_count') || '0', 10) || 0) + 1;
+        localStorage.setItem('ansh_visit_count', String(visits));
+      } catch (e) {}
+      const q = new URLSearchParams(location.search);
+      let tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      const ua = navigator.userAgent || '';
+      let ref = '';
+      try { ref = document.referrer ? new URL(document.referrer).hostname : 'direct'; } catch (e) { ref = 'direct'; }
+      return {
+        device: /Android|iPhone|iPad|iPod|Mobi/i.test(ua) || window.innerWidth < 768 ? 'mobile' : 'desktop',
+        os: /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Android/i.test(ua) ? 'Android' : /Mac/i.test(ua) ? 'macOS' : /Win/i.test(ua) ? 'Windows' : /Linux/i.test(ua) ? 'Linux' : '',
+        screen: (window.screen ? window.screen.width + 'x' + window.screen.height : ''),
+        language: navigator.language || '',
+        timezone: tz,
+        referrer: ref,
+        source: q.get('src') || q.get('utm_source') || '',
+        visitCount: visits,
+        returning: visits > 1 ? 'yes' : 'no'
+      };
+    })();
+
+    /* Engagement signals: sent quietly when the visitor leaves or switches away. */
+    const ENG = {
+      start: Date.now(),
+      maxScroll: 0,
+      chapters: new Set(),
+      cards: new Set(),
+      opened: new Set(),
+      lastSig: ''
+    };
+
+    function trackSignal(name) {
+      if (name) ENG.opened.add(name);
+    }
+
+    function engagementSummary() {
+      return {
+        secondsOnSite: Math.round((Date.now() - ENG.start) / 1000),
+        maxScrollPct: Math.round(ENG.maxScroll),
+        chaptersSeen: Array.from(ENG.chapters).sort().join(','),
+        cardsViewed: Array.from(ENG.cards).sort().join(','),
+        opened: Array.from(ENG.opened).join(',')
+      };
+    }
+
+    function flushEngagement() {
+      if (!state.introUnlocked || !GOOGLE_SHEET_WEBHOOK_URL) return;
+      const eng = engagementSummary();
+      const sig = [eng.maxScrollPct, eng.chaptersSeen, eng.cardsViewed, eng.opened].join('|');
+      if (sig === ENG.lastSig) return;
+      ENG.lastSig = sig;
+      sendToSheet(buildVisitorPayload('engagement', eng));
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushEngagement();
+    });
+    window.addEventListener('pagehide', flushEngagement);
 
     const state = {
       sessionId: 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
@@ -3568,14 +3519,9 @@
     const SKILLS_WALL = [
       { label: '24-HOUR THINKER', step: 0, top: '14%', left: '8%', size: '11px', dx: '14px', dy: '-10px', dur: '7s', delay: '0s' },
       { label: 'VIBE CODER', step: 1, top: '24%', left: '72%', size: '12px', dx: '-16px', dy: '12px', dur: '8s', delay: '-2s' },
-      { label: 'NERD', step: 2, top: '76%', left: '14%', size: '12px', dx: '12px', dy: '10px', dur: '6.5s', delay: '-1s' },
-      { label: 'BRAND BUILDER', step: 1, top: '18%', left: '42%', size: '10px', dx: '-10px', dy: '14px', dur: '9s', delay: '-3s' },
-      { label: 'STORYTELLER', step: 2, top: '68%', left: '70%', size: '11px', dx: '-14px', dy: '-12px', dur: '7.5s', delay: '-1.5s' },
-      { label: 'PHILOSOPHY', step: 3, top: '38%', left: '6%', size: '10px', dx: '16px', dy: '8px', dur: '8.5s', delay: '-4s' },
-      { label: 'GAME DESIGNER', step: 3, top: '82%', left: '48%', size: '11px', dx: '10px', dy: '-14px', dur: '7.2s', delay: '-2.5s' },
-      { label: 'FILMMAKER', step: 4, top: '46%', left: '78%', size: '11px', dx: '-12px', dy: '10px', dur: '8.2s', delay: '-0.8s' },
-      { label: 'CONLANG CREATOR', step: 4, top: '86%', left: '24%', size: '10px', dx: '14px', dy: '-8px', dur: '9.2s', delay: '-3.2s' },
-      { label: 'STILL FIGURING OUT', step: 4, top: '10%', left: '62%', size: '10px', dx: '-12px', dy: '12px', dur: '7.8s', delay: '-1.8s' }
+      { label: 'STORYTELLER', step: 2, top: '72%', left: '70%', size: '11px', dx: '-14px', dy: '-12px', dur: '7.5s', delay: '-1.5s' },
+      { label: 'PHILOSOPHY', step: 3, top: '66%', left: '8%', size: '10px', dx: '16px', dy: '8px', dur: '8.5s', delay: '-4s' },
+      { label: 'STILL FIGURING OUT', step: 4, top: '12%', left: '40%', size: '10px', dx: '-12px', dy: '12px', dur: '7.8s', delay: '-1.8s' }
     ];
 
     const BG_THEMES = {
@@ -3625,12 +3571,6 @@
         rightText: 'Structured collars, Bionic Reading books, Push/Pull/Legs routines, and obsessive attention to spelling.'
       },
       {
-        leftLabel: 'OLD MONEY VINTAGE',
-        leftText: 'Tailored cuffs that clear a watch, Hemant Kumar vinyl warmth, and quiet morning sunlight.',
-        rightLabel: 'CINEMA & COLOR',
-        rightText: 'Bold title cards, loud storytelling, and high-contrast interfaces that refuse to look like templates.'
-      },
-      {
         leftLabel: 'SPIRITUAL ANCHOR',
         leftText: 'Grounded stillness, feeding birds at dawn, and building mindful companions like Karmapath SANKALP.',
         rightLabel: 'BUILDER ENGINE',
@@ -3642,10 +3582,6 @@
       {
         html: '<strong>Mo</strong>st <strong>peo</strong>ple <strong>wa</strong>it <strong>t</strong>o <strong>fe</strong>el <strong>rea</strong>dy. <strong>I</strong> <strong>bui</strong>ld <strong>th</strong>e <strong>ro</strong>om <strong>fi</strong>rst <strong>an</strong>d <strong>gr</strong>ow <strong>in</strong>to <strong>i</strong>t.',
         source: 'THE CODEX OF PARADOXICAL GROWTH · CH. 01'
-      },
-      {
-        html: '<strong>Yo</strong>u <strong>do</strong>n&rsquo;t <strong>ne</strong>ed <strong>t</strong>o <strong>pi</strong>ck <strong>on</strong>e <strong>la</strong>ne <strong>wh</strong>en <strong>yo</strong>ur <strong>cu</strong>riosity <strong>i</strong>s <strong>th</strong>e <strong>hi</strong>ghway.',
-        source: 'PROJECT LANGHANAM · FIELD NOTE 07'
       },
       {
         html: '<strong>Sti</strong>llness <strong>an</strong>d <strong>am</strong>bition <strong>ar</strong>e <strong>no</strong>t <strong>op</strong>posites &mdash; <strong>on</strong>e <strong>ai</strong>ms <strong>th</strong>e <strong>ar</strong>row, <strong>th</strong>e <strong>ot</strong>her <strong>pu</strong>lls <strong>th</strong>e <strong>bo</strong>w.',
@@ -4009,25 +3945,6 @@
       return /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') || window.innerWidth < 768;
     }
 
-    function setTimeOfDayGreeting() {
-      const el = document.getElementById('c1Greeting');
-      if (!el) return;
-      const hr = new Date().getHours();
-      let msg = '';
-      if (hr >= 0 && hr < 5) {
-        msg = 'Up late? Same. Best ideas happen after midnight.';
-      } else if (hr >= 5 && hr < 12) {
-        msg = 'Good morning — sunlight first, then we build.';
-      } else if (hr >= 12 && hr < 17) {
-        msg = 'Good afternoon — caught me mid-sprint.';
-      } else if (hr >= 17 && hr < 21) {
-        msg = 'Good evening — golden hour and good conversations.';
-      } else {
-        msg = 'Late evening check-in — pull up a chair.';
-      }
-      el.textContent = msg;
-    }
-
     async function runColdOpen() {
       try {
         const el = document.getElementById('coldOpenText');
@@ -4054,15 +3971,11 @@
 
         await sleep(220);
         const sub = document.getElementById('c1Sub');
-        const greet = document.getElementById('c1Greeting');
         const gate = document.getElementById('introGate');
-        const skipRow = document.getElementById('introSkipRow');
         const nameInput = document.getElementById('visitorNameInput');
         if (sub) sub.classList.add('show');
-        if (greet) greet.classList.add('show');
         await sleep(200);
         if (gate) gate.classList.add('show');
-        if (skipRow) skipRow.classList.add('show');
         if (nameInput) {
           nameInput.focus({ preventScroll: true });
         }
@@ -4080,15 +3993,15 @@
 
     function dismissIntroFreely(providedName) {
       if (state.introUnlocked) return;
+      const name = (providedName || '').trim();
+      if (!name) return;
       state.introUnlocked = true;
+      state.visitorName = name;
+
+      const blankName = document.getElementById('blankName');
+      if (blankName) blankName.value = name;
 
       const curtain = document.getElementById('introCurtain');
-      if (providedName) {
-        state.visitorName = providedName;
-        const blankName = document.getElementById('blankName');
-        if (blankName) blankName.value = providedName;
-      }
-
       if (curtain) {
         curtain.classList.add('dismissed');
         setTimeout(() => {
@@ -4104,29 +4017,32 @@
       cacheTrackMetrics();
       updateScrollytelling();
       startTriviaScheduler();
-      if (providedName) {
-        saveVisitorData('intro_name');
-        showToast(`Hey ${providedName} — welcome in.`);
-      }
+
+      // Logged quietly in the background. Nothing on screen mentions it.
+      saveVisitorData('intro_name');
     }
 
     function unlockWithVisitorName(e) {
       if (e) e.preventDefault();
       const input = document.getElementById('visitorNameInput');
       const name = input ? input.value.trim() : '';
-      // Voluntary: even pressing Enter empty gently lets them in instead of blocking them
+      if (!name) {
+        // Name is needed to get in: nudge, don't explain.
+        const form = document.getElementById('introGate');
+        if (form) {
+          form.classList.remove('shake');
+          void form.offsetWidth;
+          form.classList.add('shake');
+        }
+        if (input) input.focus();
+        return;
+      }
       dismissIntroFreely(name);
     }
 
     /* ------------------------------------------------------------------------
        3B. VOLUNTARY MID-SCROLL CONVERSATION (HOBBIES -> EMAIL/DOB & ADHD)
        ------------------------------------------------------------------------ */
-    function pickQuickHobby(hobbyText) {
-      const input = document.getElementById('visitorHobbiesInput');
-      if (input) input.value = hobbyText;
-      submitVisitorHobbies();
-    }
-
     function submitVisitorHobbies(e) {
       if (e) e.preventDefault();
       const input = document.getElementById('visitorHobbiesInput');
@@ -4135,48 +4051,14 @@
         if (input) input.focus();
         return;
       }
-
       state.visitorHobbies = hobbies;
-      const followup = document.getElementById('vibeEmailFollowup');
       const reply = document.getElementById('vibeHobbyReply');
       if (reply) {
-        const who = state.visitorName ? `${state.visitorName}, ` : '';
-        reply.textContent = `✓ Respect — ${who}"${hobbies}" says a lot about you.`;
+        const who = state.visitorName ? `, ${state.visitorName}` : '';
+        reply.textContent = `✓ Noted${who}.`;
       }
-      if (followup) followup.classList.add('open');
-
       saveVisitorData('hobbies');
       playTick(560);
-      const idInput = document.getElementById('visitorIdentityInput');
-      if (idInput) {
-        setTimeout(() => idInput.focus({ preventScroll: true }), 120);
-      }
-    }
-
-    function submitVisitorIdentity(e) {
-      if (e) e.preventDefault();
-      const input = document.getElementById('visitorIdentityInput');
-      const val = input ? input.value.trim() : '';
-      if (!val) {
-        skipVisitorIdentity();
-        return;
-      }
-      state.visitorEmailOrDob = val;
-      saveVisitorData('email_or_dob');
-      const followup = document.getElementById('vibeEmailFollowup');
-      if (followup) {
-        followup.innerHTML = `<p class="vibe-reply-note font-mono" style="margin:0;">✓ Cleared. Definitely not my ex. Noted (${val}).</p>`;
-      }
-      playChime();
-      showToast('Verified — carry on.');
-    }
-
-    function skipVisitorIdentity() {
-      const followup = document.getElementById('vibeEmailFollowup');
-      if (followup) {
-        followup.innerHTML = `<p class="vibe-reply-note font-mono" style="margin:0;color:rgba(244,242,237,0.7);">Fair enough — I'll trust you on that one.</p>`;
-      }
-      playTick(480);
     }
 
     function answerAdhdQuestion(choice) {
@@ -4188,13 +4070,9 @@
 
       if (!box) return;
       if (choice === 'yes') {
-        box.innerHTML =
-          `Then you already get why my brain runs 47 tabs at once—ADHD isn’t a lack of focus, it’s an engine that runs on interest and hyperfixation.`;
+        box.textContent = 'Then you already get why my brain runs 47 tabs at once.';
       } else {
-        box.innerHTML =
-          `ADHD (Attention-Deficit/Hyperactivity Disorder) isn’t an inability to pay attention—it’s a difference in how the brain regulates dopamine and interest. ` +
-          `Routine tasks can feel heavy to start, while the right idea triggers deep hyperfixation where hours vanish in minutes. ` +
-          `In my words, it’s why I jump between philosophy, code, film, and startups all at once—and somehow connect them.`;
+        box.textContent = 'Not a lack of focus — attention that runs on interest. Boring tasks drag; the right idea and hours vanish. It explains this page.';
       }
       box.classList.add('open');
       saveVisitorData('adhd_answer');
@@ -4216,35 +4094,54 @@
         vibe: '',
         intent: '',
         note: '',
+        contactTap: '',
+        secondsOnSite: '',
+        maxScrollPct: '',
+        chaptersSeen: '',
+        cardsViewed: '',
+        opened: '',
         userAgent: navigator.userAgent || ''
-      }, extra || {});
+      }, PASSIVE, extra || {});
+    }
+
+    function sendToSheet(payload) {
+      if (!GOOGLE_SHEET_WEBHOOK_URL) return Promise.resolve(false);
+      const body = JSON.stringify(payload);
+      // keepalive lets the request finish even if the page is closing / navigating away
+      return fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body
+      }).then(() => true).catch(() => {
+        try {
+          if (navigator.sendBeacon) {
+            return navigator.sendBeacon(GOOGLE_SHEET_WEBHOOK_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }));
+          }
+        } catch (e) {}
+        return false;
+      });
     }
 
     async function saveVisitorData(eventType, extra) {
       const payload = buildVisitorPayload(eventType, extra);
 
-      // 1. Always keep a local backup in browser localStorage
+      // 1. Local backup in this browser
       try {
         const prev = JSON.parse(localStorage.getItem('ansh_contact_pings') || '[]');
         prev.push(payload);
         localStorage.setItem('ansh_contact_pings', JSON.stringify(prev));
       } catch (err) {}
 
-      // 2. Push live to Google Sheet if webhook URL is configured
-      if (GOOGLE_SHEET_WEBHOOK_URL) {
-        try {
-          await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          return { synced: true, payload };
-        } catch (err) {
-          return { synced: false, payload };
-        }
-      }
-      return { synced: false, payload };
+      // 2. Push to the sheet
+      const ok = await sendToSheet(payload);
+      return { synced: ok, payload };
+    }
+
+    function trackContactTap(channel) {
+      trackSignal('tap_' + channel);
+      saveVisitorData('contact_tap', { contactTap: channel });
     }
 
     function selectMadLibVibe(idx) {
@@ -4281,13 +4178,7 @@
         vibe: ['Back an Idea', 'Hire / Collab', 'Just Vibe'][state.madLibVibe] || 'General'
       });
 
-      if (GOOGLE_SHEET_WEBHOOK_URL && res.synced) {
-        showToast(`Ping landed in Ansh's sheet, ${name}!`);
-      } else if (GOOGLE_SHEET_WEBHOOK_URL) {
-        showToast(`Saved locally, ${name}! Check Sheet webhook.`);
-      } else {
-        showToast(`Saved locally, ${name}! Add Sheet URL to sync live.`);
-      }
+      showToast(`Sent — thanks, ${name}.`);
 
       if (noteEl) noteEl.value = '';
     }
@@ -4295,8 +4186,8 @@
     /* ------------------------------------------------------------------------
        7B. RANDOM FUN TRIVIA / FACTS POP-UP & VAULT CONTROLLER
        ------------------------------------------------------------------------ */
-    let triviaIntervalId = null;
-    let triviaHideTimer = null;
+    let triviaTimerId = null;
+    let pendingTriviaIdx = null;
 
     function renderTriviaAt(idx) {
       const safeIdx = ((idx % FUN_FACTS.length) + FUN_FACTS.length) % FUN_FACTS.length;
@@ -4304,56 +4195,50 @@
       const fact = FUN_FACTS[safeIdx];
       const numStr = String(safeIdx + 1).padStart(2, '0') + ' / ' + String(FUN_FACTS.length).padStart(2, '0');
 
-      const popText = document.getElementById('triviaPopupText');
-      const popCount = document.getElementById('triviaPopupCount');
       const vaultCat = document.getElementById('triviaVaultCat');
       const vaultText = document.getElementById('triviaVaultText');
       const vaultCounter = document.getElementById('triviaVaultCounter');
-
-      if (popText) popText.textContent = fact.text;
-      if (popCount) popCount.textContent = numStr;
       if (vaultCat) vaultCat.textContent = fact.cat;
       if (vaultText) vaultText.textContent = fact.text;
       if (vaultCounter) vaultCounter.textContent = 'FACT ' + numStr;
     }
 
-    function showRandomTriviaPopup() {
-      if (!state.introUnlocked || state.triviaSnoozed) return;
-      // Don't interrupt if another modal is open
+    // Quietly flag a "new" fact with a red dot. No popup, no sound.
+    function showTriviaDot() {
+      if (!state.introUnlocked) return;
+      const dock = document.getElementById('triviaDock');
+      if (!dock || dock.classList.contains('has-new')) return;
       if (document.querySelector('.modal-backdrop.open, .preview-backdrop.open')) return;
 
-      const randomIdx = Math.floor(Math.random() * FUN_FACTS.length);
-      renderTriviaAt(randomIdx);
+      let next = Math.floor(Math.random() * FUN_FACTS.length);
+      if (next === state.triviaIndex) next = (next + 1) % FUN_FACTS.length;
+      pendingTriviaIdx = next;
+      dock.classList.add('has-new');
+    }
 
-      const popup = document.getElementById('triviaPopup');
-      if (!popup) return;
-      popup.classList.add('visible');
-      playTick(660);
-
-      clearTimeout(triviaHideTimer);
-      triviaHideTimer = setTimeout(() => {
-        popup.classList.remove('visible');
-      }, 9000);
+    function scheduleTriviaDot(first) {
+      const delay = first ? 20000 + Math.random() * 20000 : 30000 + Math.random() * 45000;
+      triviaTimerId = setTimeout(() => {
+        showTriviaDot();
+        scheduleTriviaDot(false);
+      }, delay);
     }
 
     function startTriviaScheduler() {
-      if (triviaIntervalId) return;
-      setTimeout(() => {
-        showRandomTriviaPopup();
-        triviaIntervalId = setInterval(showRandomTriviaPopup, 22000);
-      }, 6500);
-    }
-
-    function dismissTriviaPopup(e) {
-      if (e) e.stopPropagation();
-      const popup = document.getElementById('triviaPopup');
-      if (popup) popup.classList.remove('visible');
-      clearTimeout(triviaHideTimer);
+      if (triviaTimerId) return;
+      scheduleTriviaDot(true);
     }
 
     function openTriviaVault() {
-      dismissTriviaPopup();
-      renderTriviaAt(state.triviaIndex);
+      trackSignal('fun_facts');
+      const dock = document.getElementById('triviaDock');
+      if (pendingTriviaIdx !== null) {
+        renderTriviaAt(pendingTriviaIdx);
+        pendingTriviaIdx = null;
+      } else {
+        renderTriviaAt(state.triviaIndex);
+      }
+      if (dock) dock.classList.remove('has-new');
       const modal = document.getElementById('triviaModal');
       if (modal) modal.classList.add('open');
       playChime();
@@ -4655,6 +4540,7 @@
     function setChapter5Step(idx) {
       if (state.c5Step === idx) return;
       state.c5Step = idx;
+      if (state.introUnlocked) ENG.cards.add(idx + 1);
 
       const counter = document.getElementById('scannerCounter');
       if (counter) counter.textContent = `0${idx + 1} / 06`;
@@ -4732,6 +4618,8 @@
         bar.style.width = pct.toFixed(2) + '%';
       }
 
+      ENG.maxScroll = Math.max(ENG.maxScroll, Math.min(100, (y / maxScrollableDoc) * 100));
+
       const cue = document.getElementById('scrollCue');
       if (cue) {
         cue.classList.toggle('hidden', y > 40);
@@ -4762,6 +4650,9 @@
           setChapter5Step(step);
         }
       }
+
+      ENG.chapters.add(activeCh);
+      if (activeCh === 5 && state.c5Step >= 0) ENG.cards.add(state.c5Step + 1);
 
       if (state.chapter !== activeCh) {
         state.chapter = activeCh;
@@ -4825,6 +4716,7 @@
       if (e) e.stopPropagation();
       const item = PREVIEW_CATALOG[key];
       if (!item) return;
+      trackSignal('preview_' + key);
 
       state.previewKey = key;
       state.previewMobile = false;
@@ -5061,6 +4953,7 @@
        9. FLOATING LIBRARY & ZELVOK (ZEBLOCK) LANGUAGE CODEX
        ------------------------------------------------------------------------ */
     function openLibraryModal(initialTab) {
+      trackSignal('library');
       const modal = document.getElementById('libraryModal');
       if (modal) modal.classList.add('open');
       if (initialTab) switchLibraryTab(initialTab);
@@ -5189,6 +5082,7 @@
     }
 
     function handleSaveContact() {
+      trackSignal('save_contact');
       playTick(620);
       if (isMobileDevice()) {
         downloadVcfFile();
@@ -5216,6 +5110,7 @@
        12. QR PASS MODAL, CLIPBOARD & TOAST
        ------------------------------------------------------------------------ */
     function openQrModal() {
+      trackSignal('qr_pass');
       const modal = document.getElementById('qrModal');
       const frame = document.getElementById('qrFrame');
       const shareUrl = window.location.href.startsWith('http')
@@ -5273,10 +5168,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (!state.introUnlocked) {
-          dismissIntroFreely('');
-          return;
-        }
+        if (!state.introUnlocked) return;
         closeQrModal();
         closeVcardModal();
         closeSitePreview();
@@ -5299,30 +5191,14 @@
       }
     });
 
-    // Let visitors scroll or swipe past the intro curtain freely without feeling locked
-    let introTouchStartY = 0;
-    const introCurtainEl = document.getElementById('introCurtain');
-    if (introCurtainEl) {
-      introCurtainEl.addEventListener('wheel', (e) => {
-        if (!state.introUnlocked && e.deltaY > 24) {
-          dismissIntroFreely('');
-        }
-      }, { passive: true });
-      introCurtainEl.addEventListener('touchstart', (e) => {
-        introTouchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
-      }, { passive: true });
-      introCurtainEl.addEventListener('touchend', (e) => {
-        const endY = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : 0;
-        if (!state.introUnlocked && introTouchStartY - endY > 45) {
-          dismissIntroFreely('');
-        }
-      }, { passive: true });
-    }
+    document.addEventListener('click', (e) => {
+      const chip = e.target && e.target.closest ? e.target.closest('[data-tap]') : null;
+      if (chip) trackContactTap(chip.dataset.tap);
+    });
 
     window.onload = function () {
       try {
         window.scrollTo(0, 0);
-        setTimeOfDayGreeting();
         buildChapterRail();
         buildChapter2();
         buildChapter3();
@@ -5333,7 +5209,6 @@
         setChapter4Step(0);
         setChapter5Step(0);
         applyBackgroundTheme(2);
-        setupSocialPreviews();
         cacheTrackMetrics();
         updateScrollytelling();
         runColdOpen();
