@@ -5579,7 +5579,7 @@
       <button type="button" onclick="downloadCard('front')">FRONT ↓</button>
       <button type="button" onclick="downloadCard('back')">BACK ↓</button>
       <button type="button" onclick="printCard()">PRINT ⎙</button>
-      <button type="button" onclick="copyPart('card')">COPY LINK</button>
+      <button type="button" onclick="copyCard()">COPY CARD</button>
     </div>
   </div>
 </div>
@@ -5698,6 +5698,13 @@
     w.document.write('<html><head><title>Ansh Ahuja Card</title><style>@page{size:3.5in 2in;margin:0}html,body{margin:0;background:#08080A}img{display:block;width:3.5in;height:2in;page-break-after:always}</style></head><body><img src="'+f.toDataURL('image/png')+'"><img src="'+b.toDataURL('image/png')+'" onload="setTimeout(function(){print()},300)"></body></html>');
     w.document.close();try{trackSignal('card_print')}catch(_){}
   };
+  window.copyCard=function(){
+    var back=$('cpCard').classList.contains('flipped'),c=document.createElement('canvas');(back?drawBack:draw)(c,2);
+    var say=function(m){try{showToast(m)}catch(_){}},fall=function(){save(back?'back':'front');say('Saved the card to your device')};
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(function(res){c.toBlob(res,'image/png')})})]).then(function(){say('Card copied \u2713')},fall)}
+    else fall();
+  };
   window.openQrModal=window.openCardPop;
 })();
 </script>
@@ -5784,8 +5791,9 @@ body.lite #wowBye{display:block}
   var PARTS=/^#(card|game|reel|quick|credits|contact|talk|lite)$/;
   window.WOW_DEEP=PARTS.test(location.hash);
   window.copyPart=function(name){
-    var u=location.href.split('#')[0]+'#'+name;
-    var ok=function(){try{showToast('Link copied: #'+name)}catch(_){}};
+    var loc=location.href.split('#')[0].split('?')[0],dir=loc.slice(0,loc.lastIndexOf('/')+1);
+    var u=(/claude\.ai|claudeusercontent/.test(location.hostname)||location.protocol==='file:')?loc+'#'+name:dir+name+'.html';
+    var ok=function(){try{showToast('Link copied \u2713')}catch(_){}};
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt('Copy this link',u)})}
     else{var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(_){prompt('Copy this link',u)}t.remove()}
   };
@@ -5913,6 +5921,55 @@ body.lite #wowBye{display:block}
   }
   window.wowGame=function(){NAME=((state&&state.visitorName)||'friend');A.classList.add('on');startGame()};
   window.wowBye=function(){try{trackSignal('lite_bye')}catch(_){}A.classList.add('on');credits()};
+})();
+</script>
+
+<style id="wowStyle4">
+/* tap feedback everywhere */
+button,a.contact-chip,.c3-pill{transition:scale .14s ease,filter .14s ease,background .25s,color .25s,border-color .25s}
+button:active,a.contact-chip:active,.c3-pill:active{scale:.93;filter:brightness(1.3)}
+.wow-ring{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #F5B700;box-shadow:0 0 14px rgba(245,183,0,.6);pointer-events:none;z-index:100001;animation:wring .55s ease-out forwards}
+@keyframes wring{to{transform:scale(6);opacity:0}}
+/* mobile polish */
+@media(max-width:768px){
+  html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}
+  input,select,textarea{font-size:16px!important}
+  .hud-pill,.contact-chip,.c3-pill,.adhd-btn,.vibe-send-btn,.card-actions button{min-height:42px}
+  .hud-top-right{top:calc(12px + env(safe-area-inset-top))!important;right:12px!important;gap:8px}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom))!important;max-width:88vw;text-align:center}
+  .modal-card{width:calc(100vw - 28px)!important;max-height:86vh;overflow:auto}
+  .vibe-check-grid{gap:14px}.vibe-card{padding:20px 18px}
+  .contact-chips{gap:8px}.contact-chip{padding:10px 14px!important}
+  .lf input,.lf select{padding-top:14px;padding-bottom:14px}
+  #wowBar button{min-height:54px}
+  #wowFast{padding:12px 12px calc(96px + env(safe-area-inset-bottom));align-items:flex-end}
+  #wowFast .pn{padding:22px 18px;max-height:84vh;border-radius:20px}
+  #wowFast h2{font-size:28px}
+  #wowFast .btns{display:grid;grid-template-columns:1fr 1fr}
+  #wowFast .btns a,#wowFast .btns button{text-align:center;padding:13px 8px}
+  #wowFast .btns .go{grid-column:1/-1}
+  #wowReel section{padding:84px 22px 120px}
+  #wowReel .t div{max-width:100%;flex:1 1 100%}
+  #wowReelX,#wowReelCopy{top:calc(12px + env(safe-area-inset-top))}
+  #wowReelCopy{right:108px}
+  .cp{padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+  .cp-actions{display:grid;grid-template-columns:repeat(3,1fr)}
+  .cp-actions button{padding:12px 6px}
+  .ap-main{padding:0 22px}
+  .ap-btns{flex-direction:column;gap:10px}.ap-btns button{width:100%;padding:16px}
+  .ap-end button,#crBtns button{padding:15px 18px}
+  #crBtns{bottom:calc(10vh + env(safe-area-inset-bottom))}
+}
+</style>
+<script id="wowScript4">
+(function(){
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('button,a,.contact-chip,.c3-pill,[role=button]'):null;
+    if(!t)return;
+    var r=document.createElement('div');r.className='wow-ring';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
+    document.body.appendChild(r);r.addEventListener('animationend',function(){r.remove()});
+    try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
+  },{passive:true});
 })();
 </script>
 </body>
