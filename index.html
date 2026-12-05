@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ansh Ahuja — Interactive Intro &amp; Contact Pass</title>
+  <meta name="description" content="Founder, builder & creative director. Not a resume. An experience. Details matter." />
+  <meta name="theme-color" content="#09090E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ansh Ahuja" />
+  <meta property="og:title" content="Hi, it's Ansh Ahuja." />
+  <meta property="og:description" content="Founder, builder & creative director. Not a resume. An experience. Details matter." />
+  <meta property="og:url" content="https://ahujadiclip.github.io/AnshAhujaCV/" />
+  <meta property="og:image" content="https://ahujadiclip.github.io/AnshAhujaCV/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hi, it's Ansh Ahuja." />
+  <meta name="twitter:description" content="Founder, builder & creative director. Not a resume. An experience." />
+  <meta name="twitter:image" content="https://ahujadiclip.github.io/AnshAhujaCV/og-image.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2969,6 +2983,21 @@
                 <input id="blankIntent" class="blank-input blank-intent" type="text" value="back an ambitious idea" />.
               </div>
 
+              <div class="lead-row">
+                <label class="lf" id="lfEmail"><span class="font-mono">EMAIL</span>
+                  <input id="leadEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" /><i class="ck">✓</i></label>
+                <div class="lf" id="lfPhone"><span class="font-mono">PHONE</span>
+                  <div class="phbox">
+                    <select id="leadCC" aria-label="Country code">
+                      <option value="+91" selected>🇮🇳 +91</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option>
+                      <option value="+971">🇦🇪 +971</option><option value="+65">🇸🇬 +65</option><option value="+61">🇦🇺 +61</option><option value="+49">🇩🇪 +49</option>
+                    </select>
+                    <input id="leadPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" /><i class="ck">✓</i>
+                  </div>
+                </div>
+              </div>
+              <p id="leadHint" class="lead-hint font-mono"></p>
+
               <textarea id="blankNote" class="madlibs-note" placeholder="Drop a 1-liner, a weird idea, or your handle..."></textarea>
 
               <div class="ping-actions">
@@ -3471,7 +3500,7 @@
       c3Step: -1,
       c4Step: -1,
       c5Step: -1,
-      sfxOn: false,
+      sfxOn: true,
       introUnlocked: false,
       visitorName: '',
       visitorHobbies: '',
@@ -4168,11 +4197,23 @@
       const intent = intentEl ? intentEl.value.trim() : '';
       const note = noteEl ? noteEl.value.trim() : '';
 
+      const lead = window.getLead ? window.getLead() : { email: '', phone: '', countryCode: '', ok: true };
+      if (!lead.ok) {
+        const f = document.getElementById('madlibsForm');
+        if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+        const h = document.getElementById('leadHint');
+        if (h) h.textContent = 'Add a valid email or phone so Ansh can reply.';
+        return;
+      }
+
       launchConfetti();
       playChime();
 
       const res = await saveVisitorData('final_ping', {
         name,
+        email: lead.email,
+        phone: lead.phone,
+        countryCode: lead.countryCode,
         intent,
         note,
         vibe: ['Back an Idea', 'Hire / Collab', 'Just Vibe'][state.madLibVibe] || 'General'
@@ -4181,6 +4222,7 @@
       showToast(`Sent — thanks, ${name}.`);
 
       if (noteEl) noteEl.value = '';
+      if (window.resetLead) window.resetLead();
     }
 
     /* ------------------------------------------------------------------------
@@ -5314,7 +5356,7 @@
           if(dm<170){a.x+=(M.x-a.x)*.012;a.y+=(M.y-a.y)*.012;x.strokeStyle='rgba(245,183,0,'+(.5*(1-dm/170))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(M.x,M.y);x.stroke()}
           x.fillStyle='rgba(244,242,237,.55)';x.fillRect(a.x,a.y,1.6,1.6);
           for(var j=i+1;j<P.length;j++){var b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
-            if(d<115){x.strokeStyle='rgba(0,229,255,'+(.16*(1-d/115))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+            if(d<115){x.strokeStyle='rgba('+(window.WOW_MC||'0,229,255')+','+(.16*(1-d/115))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
         }
         for(var k=S.length-1;k>=0;k--){var s=S[k];s.x+=s.vx;s.y+=s.vy;s.vx*=.95;s.vy*=.95;s.l-=.025;
           if(s.l<=0){S.splice(k,1);continue}
@@ -5332,7 +5374,7 @@
     var l1=cine.querySelector('.l1'),l2=cine.querySelector('.l2');
     cine.classList.add('on');l1.textContent='';l2.textContent='';
     decode(l1,'Alright, '+name+'.',700);
-    setTimeout(function(){decode(l2,'Ansh built this. Let\u2019s see if you can keep up.',900)},750);
+    setTimeout(function(){decode(l2,(window.WOW_LINE||'Ansh built this. Let\u2019s see if you can keep up.'),900)},750);
     setTimeout(function(){cine.classList.remove('on')},2500);
   }
   var _d=window.dismissIntroFreely;
@@ -5380,6 +5422,139 @@
   var hud=document.querySelector('.hud-top-right');
   if(hud){var b=document.createElement('button');b.type='button';b.className='hud-pill font-mono';b.textContent='10-SEC VERSION';
     b.onclick=window.openFastLane;hud.insertBefore(b,hud.firstChild)}
+})();
+</script>
+
+<style id="wowStyle2">
+#wowTint{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.55;mix-blend-mode:screen}
+#wowMood{position:fixed;left:18px;top:20px;z-index:960;font:700 10px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;color:rgba(244,242,237,.5);display:flex;align-items:center;gap:7px;pointer-events:none}
+#wowMood i{width:6px;height:6px;border-radius:50%;background:rgb(var(--mc));box-shadow:0 0 8px rgb(var(--mc))}
+#wowFast .why{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(245,183,0,.07);border:1px solid rgba(245,183,0,.2);font-size:13.5px;line-height:1.55;color:rgba(244,242,237,.82)}
+#wowFast .why em{display:block;margin-top:6px;font-style:normal;font-weight:800;color:#F5B700}
+#wowFast .why .k{display:block;margin-bottom:6px}
+.lead-row{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;margin:6px 0 4px}
+@media(max-width:620px){.lead-row{grid-template-columns:1fr}}
+.lf{position:relative;display:block}
+.lf>span{display:block;font-size:9.5px;letter-spacing:.2em;color:rgba(244,242,237,.45);margin-bottom:6px;transition:color .25s}
+.lf input,.lf select{font:600 15px Inter,system-ui,sans-serif;color:#F4F2ED;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 38px 12px 14px;width:100%;outline:none;transition:border-color .25s,box-shadow .25s,background .25s}
+.lf input::placeholder{color:rgba(244,242,237,.28);font-weight:500}
+.lf:focus-within>span{color:#F5B700}
+.lf input:focus,.lf select:focus{border-color:#F5B700;background:rgba(245,183,0,.05);box-shadow:0 0 0 4px rgba(245,183,0,.1)}
+.phbox{display:flex;gap:8px;position:relative}
+.phbox select{width:auto;flex:0 0 96px;padding:12px 8px 12px 10px;appearance:none;-webkit-appearance:none;cursor:pointer}
+.phbox input{flex:1;min-width:0;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.lf .ck{position:absolute;right:13px;bottom:12px;font-style:normal;font-weight:800;color:#34D399;opacity:0;transform:scale(.4);transition:all .3s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.lf.ok .ck{opacity:1;transform:scale(1)}
+.lf.ok input{border-color:rgba(52,211,153,.55)}
+.lf.bad input{border-color:rgba(230,57,70,.6)}
+.lead-hint{min-height:14px;margin:2px 0 8px;font-size:10.5px;letter-spacing:.08em;color:#E63946}
+#wowReel{position:fixed;inset:0;z-index:99980;overflow-y:auto;scroll-snap-type:y mandatory;background:#07070b;opacity:0;pointer-events:none;transition:opacity .4s}
+#wowReel.on{opacity:1;pointer-events:all}
+#wowReel section{min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:70px max(24px,8vw);position:relative;overflow:hidden}
+#wowReel .n{position:absolute;right:5vw;top:8vh;font:800 clamp(120px,26vw,320px)/1 'Space Grotesk',Inter,sans-serif;color:rgba(255,255,255,.05);letter-spacing:-.05em}
+#wowReel .b{font:700 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.22em;color:var(--ac)}
+#wowReel h3{margin:14px 0;font:800 clamp(34px,7vw,84px)/1.02 'Space Grotesk',Inter,sans-serif;color:#F4F2ED;letter-spacing:-.03em;max-width:900px}
+#wowReel p{max-width:560px;font-size:clamp(14px,2vw,18px);line-height:1.55;color:rgba(244,242,237,.68)}
+#wowReel .t{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+#wowReel .t div{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12px;color:rgba(244,242,237,.7);max-width:230px}
+#wowReel .t b{display:block;font:700 9.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;color:var(--ac);margin-bottom:3px}
+#wowReel .go{margin-top:26px;align-self:flex-start;font:700 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;padding:12px 20px;border-radius:999px;background:var(--ac);color:#0B0B10;text-decoration:none}
+#wowReel .in>*{animation:wr .8s cubic-bezier(.22,1,.36,1) both}
+#wowReel .in>*:nth-child(3){animation-delay:.08s}#wowReel .in>*:nth-child(4){animation-delay:.16s}#wowReel .in>*:nth-child(5){animation-delay:.24s}
+@keyframes wr{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+#wowReelX{position:fixed;right:18px;top:16px;z-index:99985;font:700 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;color:#F4F2ED;background:rgba(14,14,20,.7);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 14px;cursor:pointer;display:none}
+#wowReel.on~#wowReelX{display:block}
+.wow-reel-btn{margin:10px 0 0;font:700 10.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;color:#F5B700;background:transparent;border:1px solid rgba(245,183,0,.4);border-radius:999px;padding:8px 14px;cursor:pointer}
+</style>
+<script id="wowScript2">
+(function(){
+  function $(i){return document.getElementById(i)}
+  var tick=function(f){try{playTick(f)}catch(_){}};
+
+  /* TIME-AWARE MOOD: six different outcomes + weekend twist */
+  var d=new Date(),h=d.getHours(),mi=d.getMinutes(),wk=d.getDay()===0||d.getDay()===6;
+  var t=((h%12)||12)+':'+String(mi).padStart(2,'0')+' '+(h<12?'AM':'PM');
+  var T=[[0,4,'LATE-NIGHT MODE','170,120,255',t+'. These are the hours Ansh builds in.'],
+    [5,8,'EARLY-BIRD MODE','255,150,70',t+'. Early start. Ansh feeds the birds at this hour.'],
+    [9,11,'MORNING FOCUS','245,183,0',t+'. Fresh brain. Perfect time to judge his work.'],
+    [12,16,'PRIME-TIME MODE','0,229,255',t+'. Peak hours. Good time to start something.'],
+    [17,20,'GOLDEN HOUR','255,120,90',t+'. Golden hour. Ideas get better now.'],
+    [21,23,'NIGHT-OWL MODE','90,140,255',t+'. Night owl spotted. You\u2019ll fit right in.']];
+  var m=T.filter(function(x){return h>=x[0]&&h<=x[1]})[0];
+  window.WOW_MC=m[3];
+  window.WOW_LINE=m[4]+(wk?' Weekend, and you chose this. Respect.':'');
+  document.documentElement.style.setProperty('--mc',m[3]);
+  try{PASSIVE.localHour=h;PASSIVE.mood=m[2]+(wk?' · WEEKEND':'')}catch(_){}
+  var tint=document.createElement('div');tint.id='wowTint';
+  tint.style.background='radial-gradient(ellipse at 85% 0%,rgba('+m[3]+',.16),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba('+m[3]+',.09),transparent 50%)';
+  document.body.appendChild(tint);
+  var tag=document.createElement('div');tag.id='wowMood';tag.innerHTML='<i></i>'+t+' · '+m[2]+(wk?' · WEEKEND':'');
+  tag.style.display='none';document.body.appendChild(tag);
+  var iv=setInterval(function(){if(!document.body.classList.contains('intro-locked')){tag.style.display='flex';clearInterval(iv)}},400);
+
+  /* SOUND: on by default (starts with the name tap), one tiny switch to mute */
+  var hud=document.querySelector('.hud-top-right');
+  if(hud){var sb=document.createElement('button');sb.type='button';sb.className='hud-pill font-mono';
+    var lab=function(){sb.textContent=state.sfxOn?'SOUND ON':'SOUND OFF'};lab();
+    sb.onclick=function(){toggleSound();lab()};hud.insertBefore(sb,hud.firstChild)}
+  addEventListener('pointerdown',function(){tick(480+Math.random()*260)},{passive:true});
+
+  /* 10-SECOND VERSION: why hire me + CV download */
+  var f=$('wowFast');
+  if(f){
+    var bt=f.querySelector('.btns');
+    bt.insertAdjacentHTML('beforebegin','<div class="why"><span class="k">WHY HIRE ME</span>I build things end to end and I don\u2019t wait to feel ready: a published book, a 90-card strategy game, and live products for a foundation. You get someone who ships fast and learns faster. I get real problems to grow on.<em>It\u2019s a win-win for both of us.</em></div>');
+    bt.innerHTML='<button type="button" class="go" id="wowCV">DOWNLOAD CV (PDF) \u2193</button><a href="https://ahujadiclip.github.io/AnshAhujaCV/" target="_blank" rel="noopener">FULL CV \u2197</a><button type="button" id="wowReelOpen">PROJECT REEL \u25B6</button><a href="mailto:ansh12042005@gmail.com">EMAIL</a><button type="button" id="wowSave2">SAVE CONTACT</button>';
+    $('wowSave2').onclick=function(){f.classList.remove('on');try{handleSaveContact()}catch(_){}};
+    $('wowCV').onclick=function(){
+      try{trackSignal('cv_download')}catch(_){}
+      fetch('Ansh_Ahuja_CV.pdf',{method:'HEAD',cache:'no-store'}).then(function(r){
+        if(!r.ok)throw 0;var a=document.createElement('a');a.href='Ansh_Ahuja_CV.pdf';a.download='Ansh_Ahuja_CV.pdf';document.body.appendChild(a);a.click();a.remove()
+      }).catch(function(){try{showToast('PDF is being polished. Use Full CV for now.')}catch(_){}});
+    };
+    $('wowReelOpen').onclick=function(){f.classList.remove('on');openReel()};
+  }
+
+  /* PROJECT REEL: full-screen, one project per screen, built from the real project data */
+  var reel=document.createElement('div');reel.id='wowReel';
+  var X=document.createElement('button');X.id='wowReelX';X.type='button';X.textContent='CLOSE \u2715';
+  document.body.appendChild(reel);document.body.appendChild(X);
+  function build(){
+    var L=Object.keys(PREVIEW_CATALOG).map(function(k){return PREVIEW_CATALOG[k]});
+    reel.innerHTML=L.map(function(p,i){
+      return '<section style="--ac:'+(p.accent||'#F5B700')+';background:'+(p.bg||'#0B0B10')+'"><div class="n">'+String(i+1).padStart(2,'0')+'</div>'+
+        '<div class="b">'+(p.badge||'')+'</div><h3>'+p.title+'</h3><p>'+(p.summary||'')+'</p>'+
+        '<div class="t">'+(p.tiles||[]).map(function(x){return '<div><b>'+x.k+'</b>'+x.v+'</div>'}).join('')+'</div>'+
+        (p.url?'<a class="go" href="'+p.url+'" target="_blank" rel="noopener">'+(p.live?'OPEN LIVE \u2197':'VIEW \u2197')+'</a>':'')+'</section>'}).join('');
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');tick(560)}})},{root:reel,threshold:.55});
+    reel.querySelectorAll('section').forEach(function(s){io.observe(s)});
+  }
+  window.openReel=function(){try{trackSignal('reel')}catch(_){}
+    if(!reel.children.length)build();reel.scrollTop=0;reel.classList.add('on');document.body.style.overflow='hidden';try{playChime()}catch(_){}};
+  function closeReel(){reel.classList.remove('on');document.body.style.overflow=''}
+  X.onclick=closeReel;addEventListener('keydown',function(e){if(e.key==='Escape')closeReel()});
+  window.addEventListener('load',function(){
+    var hs=Array.prototype.filter.call(document.querySelectorAll('h2'),function(e){return /PROJECT SCANNER/i.test(e.textContent)})[0];
+    if(hs){var b=document.createElement('button');b.type='button';b.className='wow-reel-btn';b.textContent='\u25B6 WATCH AS A REEL';b.onclick=window.openReel;hs.insertAdjacentElement('afterend',b)}});
+
+  /* EMAIL + PHONE: live formatting, per-country rules, green tick when valid */
+  var E=$('leadEmail'),P=$('leadPhone'),C=$('leadCC');
+  if(E&&P&&C){
+    var R={'+91':{n:10,ph:'98765 43210',ok:/^[6-9]\d{9}$/,f:function(d){return d.length>5?d.slice(0,5)+' '+d.slice(5):d}},
+      '+1':{n:10,ph:'(555) 123-4567',ok:/^\d{10}$/,f:function(d){var a=d.slice(0,3),b=d.slice(3,6),c=d.slice(6);return d.length>6?'('+a+') '+b+'-'+c:d.length>3?'('+a+') '+b:d.length?'('+a:''}}};
+    function cfg(){return R[C.value]||{n:13,ph:'phone number',ok:/^\d{7,13}$/,f:function(d){return d.replace(/(\d{3})(?=\d)/g,'$1 ')}}}
+    var em=function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)};
+    function paint(el,ok,txt){el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok&&txt.length>0&&el.dataset.blur==='1')}
+    function chk(){var h=$('leadHint');if(h&&(em(E.value.trim())||cfg().ok.test(P.value.replace(/\D/g,''))))h.textContent=''}
+    E.addEventListener('input',function(){paint($('lfEmail'),em(E.value.trim()),E.value);chk()});
+    E.addEventListener('blur',function(){$('lfEmail').dataset.blur='1';paint($('lfEmail'),em(E.value.trim()),E.value)});
+    P.addEventListener('input',function(){var c=cfg(),d=P.value.replace(/\D/g,'').slice(0,c.n);P.value=c.f(d);paint($('lfPhone'),c.ok.test(d),d);chk();tick(600+d.length*28)});
+    P.addEventListener('blur',function(){$('lfPhone').dataset.blur='1';paint($('lfPhone'),cfg().ok.test(P.value.replace(/\D/g,'')),P.value)});
+    C.addEventListener('change',function(){P.placeholder=cfg().ph;P.value='';paint($('lfPhone'),false,'')});
+    window.getLead=function(){var d=P.value.replace(/\D/g,''),eo=em(E.value.trim()),po=cfg().ok.test(d);
+      return{email:eo?E.value.trim():'',phone:po?C.value+' '+d:'',countryCode:po?C.value:'',ok:eo||po}};
+    window.resetLead=function(){E.value='';P.value='';$('lfEmail').classList.remove('ok','bad');$('lfPhone').classList.remove('ok','bad')};
+  }
 })();
 </script>
 </body>
