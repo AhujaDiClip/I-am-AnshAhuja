@@ -5063,21 +5063,56 @@
       ].join('\r\n');
     }
 
-    function downloadVcfFile() {
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function blobDownloadVcf() {
+      const vcf = buildVCardString();
+      const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Ansh_Ahuja.vcf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function downloadVcfFile() {
       try {
-        const vcf = buildVCardString();
-        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'Ansh_Ahuja.vcf';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('Contact card ready — Ansh Ahuja');
+        if (isIOSDevice()) {
+          // iPhone Safari ignores in-memory downloads. A real .vcf URL opens the native "Add Contact" sheet.
+          if (location.protocol === 'http:' || location.protocol === 'https:') {
+            try {
+              const head = await fetch('Ansh_Ahuja.vcf', { method: 'HEAD', cache: 'no-store' });
+              if (head.ok) {
+                window.location.href = 'Ansh_Ahuja.vcf';
+                return;
+              }
+            } catch (e) {}
+          }
+          // Fallback: share sheet with the card as a file
+          try {
+            const file = new File([buildVCardString()], 'Ansh_Ahuja.vcf', { type: 'text/vcard' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'Ansh Ahuja' });
+              return;
+            }
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+          // Last resort: open the card itself
+          const blob = new Blob([buildVCardString()], { type: 'text/vcard;charset=utf-8' });
+          window.location.href = URL.createObjectURL(blob);
+          return;
+        }
+        blobDownloadVcf();
+        showToast('Contact card downloaded');
       } catch (err) {
-        showToast('Unable to download vCard here.');
+        showToast('Unable to save the contact here.');
       }
     }
 
