@@ -5252,5 +5252,135 @@
       }
     };
   </script>
+
+<style id="wowStyle">
+#wowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6}
+#wowGlow{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(245,183,0,.15),rgba(0,229,255,.05) 45%,transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .5s}
+#wowCine{position:fixed;inset:0;z-index:100000;background:#07070b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;opacity:0;pointer-events:none;transition:opacity .5s}
+#wowCine.on{opacity:1;pointer-events:all}
+#wowCine .l1{font:800 clamp(34px,7.5vw,88px)/1.05 'Space Grotesk',Inter,system-ui,sans-serif;color:#F5B700;letter-spacing:-.03em;text-align:center;padding:0 24px}
+#wowCine .l2{font:600 12px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.24em;color:rgba(244,242,237,.55);text-transform:uppercase}
+#wowFast{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,9,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .35s}
+#wowFast.on{opacity:1;pointer-events:all}
+#wowFast .pn{width:min(560px,100%);max-height:88vh;overflow:auto;padding:30px 28px;border-radius:22px;background:linear-gradient(160deg,rgba(24,24,34,.95),rgba(12,12,18,.95));border:1px solid rgba(245,183,0,.28);box-shadow:0 30px 90px rgba(0,0,0,.6);transform:translateY(18px) scale(.98);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+#wowFast.on .pn{transform:none}
+#wowFast .k{font:700 10.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.22em;color:#F5B700}
+#wowFast h2{margin:10px 0 2px;font:800 34px/1.05 'Space Grotesk',Inter,sans-serif;color:#F4F2ED;letter-spacing:-.02em}
+#wowFast .r{color:rgba(244,242,237,.6);font-size:14px;margin-bottom:18px}
+#wowFast .row{padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+#wowFast .row b{display:block;color:#F4F2ED;font-size:15px}
+#wowFast .row span{color:rgba(244,242,237,.58);font-size:13px}
+#wowFast .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#wowFast .btns a,#wowFast .btns button{font:700 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#F4F2ED;text-decoration:none;cursor:pointer}
+#wowFast .btns .go{background:#F5B700;border-color:#F5B700;color:#0B0B10}
+#wowFast .x{margin-top:16px;font:10.5px 'JetBrains Mono',ui-monospace,monospace;color:rgba(244,242,237,.35);letter-spacing:.1em}
+</style>
+<script id="wowScript">
+(function(){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine=window.matchMedia&&matchMedia('(pointer: fine)').matches;
+  var CH='ABCDEFGHJKLMNPQRSTUVWXYZ#%&*+=<>';
+  function decode(el,txt,ms){
+    if(reduce){el.textContent=txt;return}
+    var t0=performance.now();
+    (function f(t){var p=Math.min(1,(t-t0)/ms);
+      el.textContent=Array.from(txt).map(function(c,i){return c===' '||i<p*txt.length?c:CH[Math.random()*CH.length|0]}).join('');
+      if(p<1)requestAnimationFrame(f)})(t0);
+  }
+
+  /* 1. Living background: drifting constellation that reacts to the cursor, sparks on every tap */
+  var M={x:-999,y:-999},G={x:-999,y:-999},S=[],P=[],W,H;
+  if(!reduce){
+    var c=document.createElement('canvas');c.id='wowCanvas';document.body.appendChild(c);
+    var x=c.getContext('2d');
+    var N=innerWidth<768?30:68;
+    function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+    for(var i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28});
+    addEventListener('pointermove',function(e){M.x=e.clientX;M.y=e.clientY});
+    addEventListener('pointerdown',function(e){
+      for(var i=0;i<18;i++){var a=Math.random()*6.283,sp=1+Math.random()*3.2;S.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1})}
+      try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+    });
+    var glow=null;
+    if(fine){glow=document.createElement('div');glow.id='wowGlow';document.body.appendChild(glow);
+      addEventListener('pointermove',function(){glow.style.opacity=1},{once:true})}
+    (function tick(){
+      if(!document.hidden){
+        x.clearRect(0,0,W,H);
+        for(var i=0;i<P.length;i++){
+          var a=P[i];a.x+=a.vx;a.y+=a.vy;
+          if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1;
+          var dm=Math.hypot(a.x-M.x,a.y-M.y);
+          if(dm<170){a.x+=(M.x-a.x)*.012;a.y+=(M.y-a.y)*.012;x.strokeStyle='rgba(245,183,0,'+(.5*(1-dm/170))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(M.x,M.y);x.stroke()}
+          x.fillStyle='rgba(244,242,237,.55)';x.fillRect(a.x,a.y,1.6,1.6);
+          for(var j=i+1;j<P.length;j++){var b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+            if(d<115){x.strokeStyle='rgba(0,229,255,'+(.16*(1-d/115))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+        }
+        for(var k=S.length-1;k>=0;k--){var s=S[k];s.x+=s.vx;s.y+=s.vy;s.vx*=.95;s.vy*=.95;s.l-=.025;
+          if(s.l<=0){S.splice(k,1);continue}
+          x.fillStyle='rgba(245,183,0,'+s.l+')';x.fillRect(s.x,s.y,2.4,2.4)}
+        if(glow){G.x+=(M.x-G.x)*.12;G.y+=(M.y-G.y)*.12;glow.style.transform='translate('+G.x+'px,'+G.y+'px)'}
+      }
+      requestAnimationFrame(tick);
+    })();
+  }
+
+  /* 2. Cinematic entry, personal to the visitor */
+  var cine=document.createElement('div');cine.id='wowCine';
+  cine.innerHTML='<div class="l1"></div><div class="l2"></div>';document.body.appendChild(cine);
+  function play(name){
+    var l1=cine.querySelector('.l1'),l2=cine.querySelector('.l2');
+    cine.classList.add('on');l1.textContent='';l2.textContent='';
+    decode(l1,'Alright, '+name+'.',700);
+    setTimeout(function(){decode(l2,'Ansh built this. Let\u2019s see if you can keep up.',900)},750);
+    setTimeout(function(){cine.classList.remove('on')},2500);
+  }
+  var _d=window.dismissIntroFreely;
+  if(typeof _d==='function'){
+    window.dismissIntroFreely=function(n){
+      var first=!state.introUnlocked&&(n||'').trim();
+      _d(n);
+      if(first){
+        var nm=n.trim();play(nm);
+        document.querySelectorAll('h1,h2,h3').forEach(function(h){
+          if(/^Enough scrolling/i.test(h.textContent))h.textContent='Enough scrolling, '+nm+'. Let\u2019s talk.'});
+      }
+    };
+  }
+
+  /* 3. Headings decode themselves as they enter view */
+  if(!reduce&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){var el=e.target;io.unobserve(el);decode(el,el.textContent,650)}})},{threshold:.6});
+    window.addEventListener('load',function(){
+      document.querySelectorAll('h2,h3').forEach(function(h){
+        var t=h.textContent.trim();
+        if(!h.id&&!h.children.length&&t.length>3&&t.length<60)io.observe(h)})});
+  }
+
+  /* 4. The 10-second version: for the person who has one minute and fifty tabs open */
+  var fast=document.createElement('div');fast.id='wowFast';
+  fast.innerHTML='<div class="pn"><div class="k">THE 10-SECOND VERSION</div><h2>Ansh Ahuja</h2><div class="r">Founder, Builder &amp; Creative Director</div>'+
+    '<div class="row"><b>Project Langhanam</b><span>His independent conceptual universe. Everything below grows out of it.</span></div>'+
+    '<div class="row"><b>The Codex of Paradoxical Growth</b><span>37-page Bionic Reading paperback. Authored and self-published.</span></div>'+
+    '<div class="row"><b>Paradox: The Apex Codex</b><span>90-card strategic card game across 5 domains. In design.</span></div>'+
+    '<div class="row"><b>Also</b><span>Desi Rizzz \u00b7 CXL \u00b7 Karmapath SANKALP (mindful companions)</span></div>'+
+    '<div class="btns"><a class="go" href="https://ahujadiclip.github.io/AnshAhujaCV/" target="_blank" rel="noopener">FULL CV \u2197</a>'+
+    '<a href="mailto:ansh12042005@gmail.com">EMAIL</a><button type="button" id="wowSave">SAVE CONTACT</button></div>'+
+    '<div class="x">Rather explore? Close this and keep scrolling.</div></div>';
+  document.body.appendChild(fast);
+  window.openFastLane=function(){try{trackSignal('fast_lane')}catch(_){}fast.classList.add('on')};
+  function closeFast(){fast.classList.remove('on')}
+  fast.addEventListener('click',function(e){if(e.target===fast)closeFast()});
+  fast.querySelector('#wowSave').addEventListener('click',function(){closeFast();try{handleSaveContact()}catch(_){}});
+  addEventListener('keydown',function(e){
+    if(e.key==='Escape')closeFast();
+    var tg=(e.target&&e.target.tagName)||'';
+    if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA/.test(tg)&&state.introUnlocked)fast.classList.contains('on')?closeFast():window.openFastLane()});
+  var hud=document.querySelector('.hud-top-right');
+  if(hud){var b=document.createElement('button');b.type='button';b.className='hud-pill font-mono';b.textContent='10-SEC VERSION';
+    b.onclick=window.openFastLane;hud.insertBefore(b,hud.firstChild)}
+})();
+</script>
 </body>
 </html>
