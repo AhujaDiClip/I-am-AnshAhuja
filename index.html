@@ -5373,9 +5373,9 @@
   function play(name){
     var l1=cine.querySelector('.l1'),l2=cine.querySelector('.l2');
     cine.classList.add('on');cine.onclick=function(){cine.classList.remove('on')};l1.textContent='';l2.textContent='';
-    decode(l1,'Alright, '+name+'.',700);
+    decode(l1,(window.WOW_L1?WOW_L1(name):'Alright, '+name+'.'),700);
     setTimeout(function(){decode(l2,(window.WOW_LINE||'Ansh built this. Let\u2019s see if you can keep up.'),1200)},1600);
-    setTimeout(function(){cine.classList.remove('on')},6500);
+    setTimeout(function(){cine.classList.remove('on')},(window.WOW_RETURN?3600:6500));
   }
   var _d=window.dismissIntroFreely;
   if(typeof _d==='function'){
@@ -5383,7 +5383,7 @@
       var first=!state.introUnlocked&&(n||'').trim();
       _d(n);
       if(first){
-        var nm=n.trim();if(!window.WOW_DEEP)play(nm);setTimeout(function(){window.wowOpenPart&&wowOpenPart()},700);
+        var nm=n.trim();try{localStorage.setItem('ansh_name',nm)}catch(_){}if(!window.WOW_DEEP)play(nm);else if(window.WOW_GREET){try{showToast(WOW_GREET)}catch(_){}}setTimeout(function(){window.wowOpenPart&&wowOpenPart()},700);
         document.querySelectorAll('h1,h2,h3').forEach(function(h){
           if(/^Enough scrolling/i.test(h.textContent))h.textContent='Enough scrolling, '+nm+'. Let\u2019s talk.'});
       }
@@ -5649,7 +5649,7 @@
     x.textAlign='left';
   }
 
-  function shareUrl(){return location.href.indexOf('http')===0?location.href:'https://ahujadiclip.github.io/AnshAhujaCV/'}
+  function shareUrl(){var b=location.href.indexOf('http')===0?location.href.split('#')[0].split('?')[0]:'https://ahujadiclip.github.io/AnshAhujaCV/';return b+'?src=card'}
   function drawBack(cv,k){
     var W=1050,H=600,x=cv.getContext('2d');cv.width=W*k;cv.height=H*k;x.setTransform(k,0,0,k,0,0);
     x.fillStyle='#08080A';x.fillRect(0,0,W,H);
@@ -5911,11 +5911,15 @@ body.lite #wowBye{display:block}
     $('apCr').innerHTML='<div class="cr-roll" id="crRoll"><div class="cr-pre">A PROJECT LANGHANAM PRODUCTION</div><h2>EVERY CREDIT<br>THAT EXISTS</h2><div class="cr-by">all roles played by</div><div class="cr-name">ANSH AHUJA</div>'+
       R.map(function(r){return '<div class="cr-row"><span>'+r+'</span><b>ANSH AHUJA</b></div>'}).join('')+
       '<div class="cr-sp">SPECIAL THANKS<br><b>'+NAME+'</b><br>for pressing the button</div><div class="cr-fine">No ideas were harmed in the making of this website.</div><div class="cr-end">THE END</div></div>'+
-      '<button class="ap-x" type="button" id="crSkip">SKIP \u00bb</button><div id="crBtns"><button type="button" id="crBack">BACK TO THE SITE</button><button type="button" id="crAgain">ROLL AGAIN</button></div>';
+      '<button class="ap-x" type="button" id="crSkip">HOLD TO SPEED \u25B6\u25B6</button><div id="crBtns"><button type="button" id="crBack">BACK TO THE SITE</button><button type="button" id="crAgain">ROLL AGAIN</button></div>';
     var roll=$('crRoll'),btns=$('crBtns');
     function fin(){btns.classList.add('show')}
     roll.addEventListener('animationend',fin);
-    $('crSkip').onclick=function(){roll.style.animation='none';roll.style.transform='translateY(-40vh)';fin()};
+    var sk=$('crSkip');
+    function fast(on){var a=roll.getAnimations&&roll.getAnimations()[0];if(a)a.playbackRate=on?10:1;sk.classList.toggle('hold',on)}
+    sk.addEventListener('pointerdown',function(e){e.preventDefault();fast(true)});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){sk.addEventListener(ev,function(){fast(false)})});
+    sk.addEventListener('contextmenu',function(e){e.preventDefault()});
     $('crAgain').onclick=credits;
     $('crBack').onclick=function(){A.classList.remove('on');window.scrollTo(0,0)};
   }
@@ -6029,6 +6033,107 @@ button:active,a.contact-chip:active,.c3-pill:active{scale:.93;filter:brightness(
   var iv=setInterval(function(){
     if(!document.body.classList.contains('intro-locked')){clearInterval(iv);setTimeout(function(){ready=true;soon()},1600)}
   },300);
+})();
+</script>
+
+<style id="wowStyle6">
+#crSkip{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#crSkip.hold{background:#F5B700;color:#0B0B10;border-color:#F5B700}
+#wowNot{position:absolute;bottom:9vh;font:700 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;color:rgba(244,242,237,.55);background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 16px;cursor:pointer;display:none}
+.wow-ret #wowNot{display:block}
+#wowVid,#wowCVm{position:fixed;inset:0;z-index:99997;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.94);padding:20px}
+#wowVid.on,#wowCVm.on{display:flex}
+#wowVid video{max-width:100%;max-height:78vh;border-radius:14px;background:#000;box-shadow:0 0 0 1px rgba(245,183,0,.3)}
+#wowVid .vm{display:none;color:rgba(244,242,237,.6);font:600 12px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em}
+.vx{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));font:700 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;color:#F4F2ED;background:rgba(14,14,20,.7);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:9px 14px;cursor:pointer}
+#wowCVm .bx{width:min(420px,100%);padding:24px 22px;border-radius:20px;background:#12121a;border:1px solid rgba(245,183,0,.3)}
+#wowCVm h3{margin:0 0 4px;font:800 24px 'Space Grotesk',Inter,sans-serif;color:#F4F2ED}
+#wowCVm p{margin:0 0 16px;font-size:13px;color:rgba(244,242,237,.55)}
+#wowCVm .o{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#F4F2ED;font:700 12px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;text-align:left}
+#wowCVm .o small{font-weight:500;color:rgba(244,242,237,.5);letter-spacing:.04em}
+#wowCVm .o:first-of-type{border-color:#F5B700;background:rgba(245,183,0,.08)}
+</style>
+<script id="wowScript6">
+(function(){
+  function $(i){return document.getElementById(i)}
+  var q=new URLSearchParams(location.search),h=location.hash.replace('#','');
+  var ref='';try{ref=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
+  var raw=(q.get('src')||q.get('utm_source')||'').toLowerCase();
+  var ALIAS={ig:'instagram',insta:'instagram',li:'linkedin',wa:'whatsapp',x:'twitter',qr:'card',scan:'card',mail:'email'};
+  var src=ALIAS[raw]||raw;
+  if(!src&&h==='card')src='card';
+  if(!src){if(/instagram/.test(ref))src='instagram';else if(/linkedin|lnkd/.test(ref))src='linkedin';else if(/twitter|(^|\.)t\.co$|(^|\.)x\.com$/.test(ref))src='twitter';else if(/whatsapp|wa\.me/.test(ref))src='whatsapp';else if(/github/.test(ref))src='github';else if(/google/.test(ref))src='google'}
+  try{PASSIVE.source=src||PASSIVE.source||'direct'}catch(_){}
+
+  var S={card:'The card did its job. Welcome.',instagram:'Instagram. Good, you scroll with taste.',linkedin:'LinkedIn, so I\u2019ll act professional. For about four seconds.',
+    whatsapp:'Someone forwarded you this. Respect to them.',twitter:'From X. Short attention span? Same. You\u2019ll fit in.',github:'A GitHub visitor. You\u2019re going to inspect the code, aren\u2019t you.',
+    email:'Opened from an email. I hope the subject line was good.',google:'Google sent you here. I\u2019m flattered.'};
+  var D={game:'Sent straight to the game. Challenge accepted.',reel:'Straight to the work. I like your style.',quick:'In a hurry? Perfect, this is the quick version.',
+    credits:'Skipped to the credits? Bold.',contact:'Straight to talk. I like it.',talk:'Straight to talk. I like it.',lite:'The short version it is.'};
+  var stored='';try{stored=localStorage.getItem('ansh_name')||''}catch(_){}
+  var vc=1;try{vc=PASSIVE.visitCount||1}catch(_){}
+  var ret=!!stored&&vc>1;
+  window.WOW_RETURN=ret;
+  var greet=S[src]||D[h]||'';
+  window.WOW_GREET=greet;
+  window.WOW_L1=function(n){return ret?'Welcome back, '+n+'.':(src==='card'?'Hey '+n+'.':'Alright, '+n+'.')};
+  if(ret)window.WOW_LINE=vc===2?'Second visit. Now I\u2019m curious what you thought.':'Visit number '+vc+'. At this point you\u2019re basically staff.';
+  else if(greet)window.WOW_LINE=greet;
+
+  /* returning visitor: skip the gate */
+  var cine=$('wowCine');
+  if(ret&&cine){
+    var nb=document.createElement('button');nb.id='wowNot';nb.type='button';nb.textContent='Not '+stored+'? Start fresh';
+    nb.onclick=function(e){e.stopPropagation();try{localStorage.removeItem('ansh_name')}catch(_){}location.reload()};
+    cine.appendChild(nb);document.body.classList.add('wow-ret');
+    var go=function(){if(typeof dismissIntroFreely==='function')dismissIntroFreely(stored)};
+    if(document.readyState==='complete')setTimeout(go,400);else addEventListener('load',function(){setTimeout(go,400)});
+  }
+
+  /* MySense video + CV picker inside the 10-second version */
+  var bt=document.querySelector('#wowFast .btns');
+  if(bt){
+    var go2=$('wowCV');
+    if(go2)go2.insertAdjacentHTML('afterend','<button type="button" id="wowSense">\u25B6 MY SENSE (VIDEO)</button>');
+    $('wowSense').onclick=openSense;
+    if(go2)go2.onclick=openCV;
+  }
+  var cc=document.querySelector('.contact-chips');
+  if(cc){var a=document.createElement('a');a.className='contact-chip';a.href='#';a.dataset.tap='cv';a.innerHTML='<span>Download CV \u2193</span>';
+    a.onclick=function(e){e.preventDefault();openCV()};cc.appendChild(a)}
+
+  function openSense(){
+    try{trackSignal('sense_video')}catch(_){}
+    var v=$('wowVid');
+    if(!v){v=document.createElement('div');v.id='wowVid';
+      v.innerHTML='<button class="vx" type="button">CLOSE \u2715</button><video playsinline controls preload="metadata"><source src="MySense.mp4" type="video/mp4"><source src="MySense.webm" type="video/webm"></video><div class="vm">The video is on its way. Check back soon.</div>';
+      document.body.appendChild(v);
+      var vid=v.querySelector('video'),srcs=v.querySelectorAll('source');
+      srcs[srcs.length-1].addEventListener('error',function(){vid.style.display='none';v.querySelector('.vm').style.display='block'});
+      v.querySelector('.vx').onclick=function(){vid.pause();v.classList.remove('on')};
+      addEventListener('keydown',function(e){if(e.key==='Escape'){vid.pause();v.classList.remove('on')}});
+    }
+    v.classList.add('on');var el=v.querySelector('video');try{el.play()}catch(_){}
+  }
+
+  var FM=[['pdf','PDF','Best for most people','Ansh_Ahuja_CV.pdf'],['docx','WORD','Editable (.docx)','Ansh_Ahuja_CV.docx'],['txt','PLAIN TEXT','For ATS and recruiter systems','Ansh_Ahuja_CV.txt']];
+  function openCV(){
+    var m=$('wowCVm');
+    if(!m){m=document.createElement('div');m.id='wowCVm';
+      m.innerHTML='<div class="bx"><h3>Download my CV</h3><p>Pick the format your world needs.</p>'+FM.map(function(f){return '<button type="button" class="o" data-f="'+f[0]+'"><span>'+f[1]+'<br><small>'+f[2]+'</small></span><b>\u2193</b></button>'}).join('')+'<button type="button" class="o" id="cvX" style="justify-content:center">CLOSE</button></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click',function(e){if(e.target===m){m.classList.remove('on');return}
+        var b=e.target.closest('button');if(!b)return;
+        if(b.id==='cvX'){m.classList.remove('on');return}
+        var f=FM.filter(function(x){return x[0]===b.dataset.f})[0];if(!f)return;
+        try{trackSignal('cv_'+f[0])}catch(_){}
+        fetch(f[3],{method:'HEAD',cache:'no-store'}).then(function(r){if(!r.ok)throw 0;
+          var a=document.createElement('a');a.href=f[3];a.download=f[3];document.body.appendChild(a);a.click();a.remove();m.classList.remove('on')
+        }).catch(function(){try{showToast(f[1]+' version is coming soon. Try another format.')}catch(_){}});
+      });
+    }
+    m.classList.add('on');
+  }
 })();
 </script>
 </body>
