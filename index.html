@@ -4206,10 +4206,10 @@
         return;
       }
 
-      launchConfetti();
       playChime();
 
-      const res = await saveVisitorData('final_ping', {
+      // Send in the background. Do not wait: the visitor moves to the next page instantly.
+      saveVisitorData('final_ping', {
         name,
         email: lead.email,
         phone: lead.phone,
@@ -4219,7 +4219,7 @@
         vibe: ['Back an Idea', 'Hire / Collab', 'Just Vibe'][state.madLibVibe] || 'General'
       });
 
-      setTimeout(() => window.openAfterPing && window.openAfterPing(name), 1100);
+      if (window.openAfterPing) window.openAfterPing(name);
 
       if (noteEl) noteEl.value = '';
       if (window.resetLead) window.resetLead();
@@ -5970,6 +5970,65 @@ button:active,a.contact-chip:active,.c3-pill:active{scale:.93;filter:brightness(
     document.body.appendChild(r);r.addEventListener('animationend',function(){r.remove()});
     try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
   },{passive:true});
+})();
+</script>
+
+<script id="wowScript5">
+(function(){
+  /* The address bar always shows the exact link of whatever the visitor is looking at.
+     Open a part -> link updates. Close it -> link clears. Browser Back closes it. */
+  function $(i){return document.getElementById(i)}
+  var ready=false,busy=false,PART=/^(card|game|reel|quick|credits|contact|talk|lite)$/;
+  function cur(){return location.hash.replace('#','')}
+  function on(id){var e=$(id);return !!(e&&e.classList.contains('on'))}
+  function shown(id){var e=$(id);return !!(e&&e.classList.contains('show'))}
+  function where(){
+    if(on('cardPop'))return 'card';
+    if(on('wowReel'))return 'reel';
+    if(on('wowFast'))return 'quick';
+    if(on('wowAfter')){if(shown('apGame'))return 'game';if(shown('apCr'))return 'credits';return 'thanks'}
+    if(document.body.classList.contains('lite'))return 'lite';
+    var de=document.documentElement;
+    if(de.scrollHeight-(window.scrollY+innerHeight)<140&&window.scrollY>400)return 'contact';
+    return '';
+  }
+  function sync(){
+    if(!ready||busy)return;
+    var w=where(),c=cur();
+    if(w===c)return;
+    if(!w){
+      if(history.state&&history.state.wow){busy=true;history.back();setTimeout(function(){busy=false},150)}
+      else history.replaceState(null,'',location.pathname+location.search);
+    }else if(!c||!history.state||!history.state.wow){
+      if(w==='contact'||!c&&w==='lite')history.replaceState({wow:0},'',location.pathname+location.search+'#'+w);
+      else history.pushState({wow:1},'',location.pathname+location.search+'#'+w);
+    }else history.replaceState({wow:1},'',location.pathname+location.search+'#'+w);
+  }
+  var t=null;function soon(){clearTimeout(t);t=setTimeout(sync,30)}
+  var mo=new MutationObserver(soon);
+  ['cardPop','wowReel','wowFast','wowAfter','apMain','apGame','apCr'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['class']})});
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  var tk=false;addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;soon()})},{passive:true});
+
+  /* browser Back / Forward */
+  addEventListener('popstate',function(){
+    if(!ready)return;
+    var c=cur();
+    busy=true;
+    if(!PART.test(c)){
+      ['cardPop','wowReel','wowFast','wowAfter'].forEach(function(id){var e=$(id);if(e)e.classList.remove('on')});
+      document.body.style.overflow='';
+      var gx=$('apGx');if(gx&&shown('apGame'))gx.click();
+      document.body.classList.remove('lite');
+      var a=$('wowAfter');if(a)a.classList.remove('on');
+    }else if(window.wowOpenPart)window.wowOpenPart();
+    setTimeout(function(){busy=false},200);
+  });
+
+  /* arm only after the visitor is in and any deep link has opened */
+  var iv=setInterval(function(){
+    if(!document.body.classList.contains('intro-locked')){clearInterval(iv);setTimeout(function(){ready=true;soon()},1600)}
+  },300);
 })();
 </script>
 </body>
